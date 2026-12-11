@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pedidos | La fábrica de la empanada</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css">
+
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+
+<body>
+    <!-- ==========================================
+         SCRIPTS
+    =========================================== -->
+
+    <script src="./javasScript/auth.js"></script>
+
+    <!-- Bootstrap -->
+    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ApexCharts -->
+    <script src="node_modules/apexcharts/dist/apexcharts.min.js"></script>
+
+    <!-- jsPDF -->
+    <script src="node_modules/jspdf/dist/jspdf.umd.min.js"></script>
+    <script src="node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.min.js"></script>
+
+    <!-- Pedidos -->
+    <script src="./javasScript/pedidos.js"></script>
+    
+    <div class="container-fluid navbarStyles">
+        <div class="row">
+            <div class="col">
+                <a href="#" class="navbar-brand textMain fw-semibold">
+                    <img src="./img/logo.png" alt="logo" width="60" height="60"
+                        class="d-inline-block align-text-center">
+                    Pedidos
+                </a>
+            </div>
+            <div class="col d-flex justify-content-end align-items-center">
+                <button class="btn btn-secondary textMain fw-semibold" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#barMenu" aria-expanded="false" aria-controls="barMenu" id="btnGeneric">
+                    <i class="bi bi-list"></i> Menú
+                </button>
+            </div>
+            <div class="col d-flex justify-content-end align-items-center navbarStyles">
+                <button class="btn btn-secondary textMain fw-semibold" type="button" data-bs-toggle="modal"
+                    data-bs-target="#modalAddPedido" id="btnGeneric">
+                    <i class="bi bi-plus-square"></i> Nuevo pedido
+                </button>
+                <div class="modal fade" id="modalAddPedido" tabindex="-1" aria-labelledby="tituloModalAddPedido"
+                    aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h1 class="modal-title fs-5" id="tituloModalAddPedido"> Agregar pedido</h1>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <!-- Todo el modal debe trabajar con la base de datos antes de agregar la referencia debe confirmar el cliente -->
+                                <!-- PASO 1: Cliente y fecha -->
+                                <div class="row g-3 align-items-end p-3">
+                            
+                                    <div class="col-md-5">
+                                        <label for="nCliente" class="form-label textSecondary fw-semibold">
+                                            Cliente
+                                        </label>
+                            
+                                        <select class="form-select" id="nCliente">
+                                            <option value="">Seleccione un cliente</option>
+                                        </select>
+                                    </div>
+                            
+                                    <div class="col-md-4">
+                                        <label for="fecha" class="form-label textSecondary fw-semibold">
+                                            Fecha
+                                        </label>
+                            
+                                        <input type="date" class="form-control textSecondary fw-semibold" id="fecha">
+                                    </div>
+                            
+                                    <div class="col-md-3">
+                                        <button class="btn btn-success textMain fw-semibold btnGeneric w-100" type="button"
+                                            id="btnConfirmarCliente">
+                                            Confirmar
+                                        </button>
+                                    </div>
+                                </div>
+                            
+                                <div id="mensajePedido" class="px-3" role="status"></div>
+                            
+                                <hr> <!-- PASO 2: Referencias del pedido -->
+                                <div id="seccionReferencias" class="p-3" hidden>
+                            
+                                    <h2 class="fs-6 textSecondary fw-semibold mb-3">
+                                        Referencias del pedido
+                                    </h2>
+                            
+                                    <div id="contenedorReferencias"></div>
+                            
+                                    <button class="btn btn-success textMain fw-semibold btnGeneric" type="button" id="btnAgregarReferencia">
+                                        <i class="bi bi-cart-plus-fill"></i>
+                                        Agregar referencia
+                                    </button>
+                            
+                                    <div class="text-end mt-4">
+                                        <h5 class="textSecondary fw-semibold">
+                                            Total del pedido:
+                                            <span id="totalPedido">$0</span>
+                                        </h5>
+                                    </div>
+                            
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-success textMain fw-semibold btnGeneric" type="button" id="btnConfirmarPedido">Confirmar Pedido</button>
+                                <button class="btn btn-outline-dark fw-semibold" data-bs-dismiss="modal">Cancelar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid containerP ">
+        <div class="row">
+            <div class="col-sm-1 navbarStyles" id="barMenu">
+                <ul class="nav nav-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link  textMain fw-semibold"  href="./dashboard.html">
+                            <i class="bi bi-boxes"></i> Resumen
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active textMain fw-semibold" href="#" aria-current="page">
+                            <i class="bi bi-box2-heart"></i> Pedidos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./clientes.html">
+                            <i class="bi bi-people"> Clientes</i>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./inventario.html">
+                            <i class="bi bi-basket2-fill"></i> Inventario
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./cobranza.html">
+                            <i class="bi bi-cash-stack"></i> Cobranza
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./economia.html">
+                            <i class="bi bi-cash-coin"></i> Economia
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-lg-11">
+                <ul class="nav nav-tabs nav-tabs-g" id="tabPedidos" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g active " id="consultar-tab" data-bs-toggle="tab"
+                            data-bs-target="#consultar-tab-pane" type="button" role="tab"
+                            aria-controls="consultar-tab-pane" aria-selected="true">Consultar</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g" id="estadisticas-tab" data-bs-toggle="tab"
+                            data-bs-target="#estadisticas-tab-pane" type="button" role="tab"
+                            aria-controls="estadisticas-tab-pane" aria-selected="false">Estadisticas</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g" id="imprimir-tab" data-bs-toggle="tab"
+                            data-bs-target="#imprimir-tab-pane" type="button" role="tab"
+                            aria-controls="imprimir-tab-pane" aria-selected="true">Imprimir</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g" id="referencias-tab" data-bs-toggle="tab"
+                            data-bs-target="#referencias-tab-pane" type="button" role="tab"
+                            aria-controls="referencias-tab-pane" aria-selected="true">Referencias</button>
+                    </li>
+                </ul>
+                <div class="tab-content p-4 border border-top-0 rounded-bottom " id="tabPedidosContent">
+                    <div class="tab-pane fade show active" id="consultar-tab-pane" role="tabpanel"
+                        aria-labelledby="consultar-tab" tabindex="0">
+                        <!-- Deben extraerse datos para llenar los clientes del select-->
+                        <nav class="row">
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <input type="date" class="form-control textSecondary fw-semibold" id="filtroFecha">
+                                </div>
+                                <div class="col-sm-3">
+                                    <select name="" id="filtroCliente" class="form-select textSecondary fw-semibold">
+                                        <option value="" class="textSecondary fw-semibold">Todos los clientes</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-5">
+                                    <form class="d-flex" role="search">
+                                        <button class="btn  btn-secondary textMain fw-semibold btnGeneric "
+                                            type="button" id="limpiarFiltros">Limpiar filtros</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </nav>
+                        <div class="container-fluid">
+                            <hr>
+                            <div class="row">
+                                <table class="table" id="tablaPedidos"><!-- Deben extraerse datos para llenar esta tabla-->
+                                    <thead>
+                                        <tr>
+                                            <th scope="col"> Fecha</th>
+                                            <th scope="col"> Cliente</th>
+                                            <th scope="col"> Referencia</th>
+                                            <th scope="col"> Total</th>
+                                            <th scope="col"><i class="bi bi-gear"></i></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="cuerpoTablaPedidos">
+                                        <!-- JavaScript insertará los pedidos aquí-->
+                                    </tbody>
+                                </table>
+                                <div class="modal fade" id="modalMostrarPedido" tabindex="-1"
+                                    aria-labelledby="TituloModalPedido" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h1 class="modal-title fs-5" id="TituloModalPedido"> Referencias del pedido</h1>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                    aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p id="informacionPedido" class="textSecondary fw-semibold"> <!-- Fecha y cliente del pedido --></p>
+                                                <table class="table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Refencia</th>
+                                                            <th>Cantidad</th>
+                                                            <th>Precio unitario</th>
+                                                            <th>Subtotal</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="detalleReferenciasPedido">
+                                                         <!-- JavaScript insertará las referencias aquí-->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Modal para editar pedidos -->
+                                <div class="modal fade" id="modalEditarPedido" tabindex="-1" aria-labelledby="tituloModalEditarPedido" aria-hidden="true">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h1 class="modal-title fs-5" id="tituloModalEditarPedido">Editar pedido</h1>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <input type="hidden" id="idPedidoEditar">
+                                                <div class="row g-3">
+                                                    <div class="col-md-6">
+                                                        <label for="clientePedidoEditar" class="form-label textSecondary fw-semibold">Cliente</label>
+                                                        <select id="clientePedidoEditar" class="form-select" required></select>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label for="fechaPedidoEditar" class="form-label textSecondary fw-semibold">Fecha</label>
+                                                        <input type="date" id="fechaPedidoEditar" class="form-control" required>
+                                                    </div>
+                                                </div>
+                                                <div id="referenciasPedidoEditar" class="mt-3"></div>
+                                                <button type="button" class="btn btn-secondary textMain fw-semibold btnGeneric mt-2" id="btnAgregarReferenciaEditar">
+                                                    <i class="bi bi-plus-circle"></i> Agregar referencia
+                                                </button>
+                                                <div class="text-end mt-3 fw-semibold">Total: <span id="totalPedidoEditar">$0</span></div>
+                                                <div id="mensajeEditarPedido" class="mt-2" role="status"></div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary textMain fw-semibold btnGeneric" id="btnGuardarEdicionPedido">Guardar cambios</button>
+                                                <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancelar</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade " id="estadisticas-tab-pane" role="tabpanel"
+                        aria-labelledby="estadisticas-tab" tabindex="0">
+                        <div class="col-sm-3">
+                            <select id="filtroAnioPedidos"
+                                class="form-select textSecondary fw-semibold"><!--Debe extraerse los años de pedidos guardados segun la DB-->
+                            </select>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <table class="table">
+                                <!--Debe llenarse la tabla con datos de la DB cantidad de pedidos echos por un cliente en cada mes-->
+                                <thead id="encabezadoReferenciasPedidos">
+                                    <!-- JavaScript insertará las referencias aquí-->
+                                </thead>
+                                <tbody id="tablaReferenciasPedidos">
+                                    <!-- JavaScript insertará las referencias aquí-->
+                                </tbody>
+                            </table>
+                        </div>
+                        <hr>
+                        <div id="estPedidos"></div>
+                    </div>
+                    <div class="tab-pane fade " id="imprimir-tab-pane" role="tabpanel" aria-labelledby="imprimir-tab" tabindex="0">
+                        <div class="col-sm-3">
+                            <label for="fechaGenerarPedido" class="form-label textSecondary fw-semibold">Generar lista de pedidos</label>
+                            <input type="date" class="form-control textSecondary fw-semibold" id="fechaGenerarPedido">
+                        </div>
+                        <hr>
+                    
+                        <div class="row">
+                            <div class="col d-flex justify-content-end align-items-center">
+                                <button type="button" class="btn btn-secondary textMain fw-semibold btnGeneric" id="btnGenerarPDF">
+                                    <i class="bi bi-file-earmark-pdf"></i>
+                                    Generar PDF
+                                </button>
+                            </div>
+                        </div>
+                        <div id="mensajeReporte" class="mt-3"></div>
+
+                        <embed id="visorPDF" src="" type="application/pdf" width="100%"
+                            height="600px" /><!--Este archivo debe generarse apartir de la base datos-->
+                    </div>
+                    <div class="tab-pane fade " id="referencias-tab-pane" role="tabpanel" aria-labelledby="referencias-tab" tabindex="0">
+                        <div class="row">
+                            <div class="col">
+                                <button class="btn btn-secondary textMain fw-semibold" type="button" data-bs-toggle="modal"
+                                    data-bs-target="#modalAddRef" id="btnGeneric">
+                                    <i class="bi bi-plus-square"></i> Agregar referencia
+                                </button>
+                                <div class="modal fade" id="modalAddRef" tabindex="-1" aria-labelledby="tituloModalAddRef" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h1 class="modal-title fs-5" id="tituloModalAddRef"> Nueva referencia</h1>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <!-- Todo el modal debe trabajar con la base de datos -->
+                                                <form id="formAddRef">
+                                                    <div class="form-group">
+                                                        <div class="row p-2">
+                                                            <div class="col">
+                                                                <label for="nombreNuevaRef" class="form-label textSecondary fw-semibold">Nombre de la
+                                                                    referencia</label>
+                                                                <input type="text" class="form-control w-75" id="nombreNuevaRef" required>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row p-2">
+                                                            <div class="col">
+                                                                <label for="precioNuevaRef" class="form-label textSecondary fw-semibold">Precio</label>
+                                                                <input type="number" class="form-control w-75" id="precioNuevaRef" min="0.01" step="0.01" required>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button class="btn btn-success textMain fw-semibold btnGeneric" type="submit" form="formAddRef" id="btnGuardarRef">Guardar
+                                                    referenica</button>
+                                                <button class="btn btn-outline-dark fw-semibold" data-bs-dismiss="modal">Cancelar</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-10">
+                                <input type="search" class="form-control textSecondary fw-semibold" placeholder="Buscar Referencia" id="buscarReferencia" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="row p-2">
+                            <table class="table"><!-- Deben extraerse datos para llenar esta tabla-->
+                                <thead>
+                                    <tr>
+                                        <th scope="col"> Nombre de la referencia</th>
+                                        <th scope="col"> Precio</th>
+                                        <th scope="col"> Estado</th>
+                                        <th scope="col"><i class="bi bi-gear"></i></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaReferencias">
+                                     <!-- JavaScript genera las filas -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Modal para actualizar referencia -->
+                         <div class="modal fade" id="modalActualizarReferencia" tabindex="-1" aria-labelledby="tituloModalReferencia"  aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title textSecondary fw-semibold" id="tituloModalReferencia">
+                                            Actualizar referencia
+                                        </h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form id="formActualizarReferencia">
+                                            <input type="hidden" id="idReferenciaEditar">
+                                            <div class="mb-3">
+                                                <label for="nombreReferenciaEditar" class="form-label textSecondary fw-semibold">
+                                                    Nombre de la referencia
+                                                </label>
+                                                <input type="text" class="form-control textSecondary fw-semibold"  id="nombreReferenciaEditar" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="precioReferenciaEditar" class="form-label textSecondary fw-semibold">
+                                                    Precio
+                                                </label>
+                                                <input type="text" class="form-control textSecondary fw-semibold"  id="precioReferenciaEditar"  min="0" step="1" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="estadoReferenciaEditar" class="form-label textSecondary fw-semibold">
+                                                    Estado
+                                                </label>
+                                                <select class="form-select textSecondary fw-semibold" id="estadoReferenciaEditar" required>
+                                                    <option value="AC">Activo</option>
+                                                    <option value="IN">Inactivo</option>
+                                                </select>
+                                            </div>
+                                            <div id="mensajeActualizarReferencia" class="mb-3"></div>
+                                            <div class="d-flex justify-content-end gap-2">
+                                                <button type="button" class="btn btn-outline-secondary fw-semibold" data-bs-dismiss="modal">
+                                                    Cancelar
+                                                </button>
+                                                <button type="submit" class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                                    <i class="bi bi-check-circle"></i>
+                                                    Guardar cambios
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                         </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+</body>
+
+</html>

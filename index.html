@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="es-CO">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Iniciar sesión | La fábrica de la empanada</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css">
+
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+
+<body>
+
+    <!-- ==========================================
+         SCRIPTS
+    =========================================== -->
+
+    <script src="./javasScript/auth.js"></script>
+
+    <!-- Bootstrap -->
+    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Encabezado -->
+     
+    <div class="container-fluid navbarStyles">
+        <div class="row align-items-center">
+            <div class="col">
+                <a href="#" class="navbar-brand textMain fw-semibold">
+                    <img
+                        src="./img/logo.png"
+                        alt="Logotipo de La fábrica de la empanada"
+                        width="60"
+                        height="60"
+                        class="d-inline-block align-text-center"
+                    >
+                    La fábrica de la empanada
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenido principal -->
+    <main class="container-fluid containerP">
+
+        <div class="row justify-content-center align-items-center py-5">
+
+            <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+
+                <div class="card shadow-sm">
+
+                    <div class="card-header text-center py-4">
+
+                        <i class="bi bi-person-circle fs-1 textSecondary"></i>
+
+                        <h1 class="h4 textMain fw-semibold mt-2 mb-1">
+                            Iniciar sesión
+                        </h1>
+
+                        <p class="textSecondary fw-semibold mb-0">
+                            Ingresa tus credenciales para continuar
+                        </p>
+
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <form id="formLogin" autocomplete="on">
+
+                            <!-- Usuario -->
+                            <div class="mb-3">
+
+                                <label
+                                    for="usuarioLogin"
+                                    class="form-label textSecondary fw-semibold"
+                                >
+                                    Usuario
+                                </label>
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">
+                                        <i class="bi bi-person"></i>
+                                    </span>
+
+                                    <input
+                                        type="text"
+                                        class="form-control textSecondary fw-semibold"
+                                        id="usuarioLogin"
+                                        name="username"
+                                        placeholder="Ingresa tu usuario"
+                                        autocomplete="username"
+                                        required
+                                        autofocus
+                                    >
+
+                                </div>
+
+                            </div>
+
+                            <!-- Contraseña -->
+                            <div class="mb-3">
+
+                                <label
+                                    for="contrasenaLogin"
+                                    class="form-label textSecondary fw-semibold"
+                                >
+                                    Contraseña
+                                </label>
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">
+                                        <i class="bi bi-lock"></i>
+                                    </span>
+
+                                    <input
+                                        type="password"
+                                        class="form-control textSecondary fw-semibold"
+                                        id="contrasenaLogin"
+                                        name="password"
+                                        placeholder="Ingresa tu contraseña"
+                                        autocomplete="current-password"
+                                        required
+                                    >
+
+                                    <button
+                                        class="btn btn-outline-secondary"
+                                        type="button"
+                                        id="btnMostrarContrasena"
+                                        aria-label="Mostrar contraseña"
+                                    >
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                            <!-- Mensajes -->
+                            <div
+                                id="mensajeLogin"
+                                class="mt-3"
+                                role="alert"
+                                aria-live="polite"
+                            ></div>
+
+                            <!-- Botón -->
+                            <div class="d-grid mt-4">
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-success textMain fw-semibold btnGeneric"
+                                >
+                                    <i class="bi bi-box-arrow-in-right"></i>
+                                    Ingresar
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                    <div class="card-footer text-center">
+
+                        <small class="textSecondary fw-semibold">
+                            Sistema administrativo
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Mostrar / ocultar contraseña -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const campoContrasena = document.getElementById("contrasenaLogin");
+            const botonMostrar = document.getElementById("btnMostrarContrasena");
+
+            botonMostrar.addEventListener("click", function () {
+
+                const mostrar = campoContrasena.type === "password";
+
+                campoContrasena.type = mostrar ? "text" : "password";
+
+                botonMostrar.innerHTML = mostrar
+                    ? '<i class="bi bi-eye-slash"></i>'
+                    : '<i class="bi bi-eye"></i>';
+
+                botonMostrar.setAttribute(
+                    "aria-label",
+                    mostrar ? "Ocultar contraseña" : "Mostrar contraseña"
+                );
+
+            });
+
+        });
+    </script>
+
+</body>
+</html>

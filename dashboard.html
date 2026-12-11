@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | La fábrica de la empanada</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css">
+
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+    <!-- ==========================================
+         SCRIPTS
+    =========================================== -->
+
+    <script src="./javasScript/auth.js"></script>
+
+    <!-- Bootstrap -->
+    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Dashboard -->
+    <script src="./javasScript/dashboard.js"></script>
+
+
+    <div class="container-fluid navbarStyles" >
+        <div class="row">
+            <div class="col">
+                <a href="#" class="navbar-brand textMain fw-semibold">
+                    <img src="./img/logo.png" alt="Logotipo de La fábrica de la empanada" width="60" height="60" class="d-inline-block align-text-center">
+                    La fabrica de la empanada
+                </a>
+            </div>
+            <div class="col d-flex justify-content-end align-items-center">
+                <button class="btn btn-secondary textMain fw-semibold btnGeneric" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#barMenu" aria-expanded="false" aria-controls="barMenu">
+                    <i class="bi bi-list"></i> Menú
+                </button>
+            </div>
+            <div class="col d-flex justify-content-end align-items-center navbarStyles">
+                <!-- Apartado para configurar datos del usuario cuando se haga conexion con BD -->
+                <div class="dropdown">
+                    <button class="btn btn-secondary textMain fw-semibold btnGeneric" type="button" data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                        <i class="bi bi-person-badge"></i>
+                        <span id="usuarioSesion">Usuario</span>
+                    </button>
+                    <ul class="dropdown-menu" id="dropdownUser">
+                    
+                        <li>
+                            <h6 class="dropdown-header textMain fw-semibold">
+                                Sesión iniciada
+                            </h6>
+                        </li>
+                    
+                        <li>
+                            <span class="dropdown-item-text textSecondary fw-semibold" id="nombreUsuarioSesion">
+                                Usuario
+                            </span>
+                        </li>
+                    
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                    
+                        <li>
+                            <button type="button" class="btn textMain fw-semibold dropdown-item" data-bs-toggle="modal"
+                                data-bs-target="#modalCambioContrasena">
+                                <i class="bi bi-key-fill"></i>
+                                Cambiar contraseña
+                            </button>
+                        </li>
+                    
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                    
+                        <li>
+                            <button type="button" class="btn text-danger fw-semibold dropdown-item" id="btnCerrarSesion">
+                                <i class="bi bi-box-arrow-in-left"></i>
+                                Cerrar sesión
+                            </button>
+                        </li>
+                    
+                    </ul>
+                </div>
+                <div class="modal fade" id="modalCambioContrasena" tabindex="-1" aria-labelledby="tituloCambioContrasena"
+                    aria-hidden="true">
+                
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                
+                            <div class="modal-header">
+                                <h1 class="modal-title fs-5" id="tituloCambioContrasena">
+                                    Cambiar contraseña
+                                </h1>
+                
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar">
+                                </button>
+                            </div>
+                
+                            <div class="modal-body">
+                
+                                <form id="formCambioContrasena">
+                
+                                    <div class="form-group">
+                
+                                        <label for="cont-antg" class="col-form-label textSecondary fw-semibold">
+                                            Contraseña actual:
+                                        </label>
+                
+                                        <input type="password" class="form-control" id="cont-antg" autocomplete="current-password"
+                                            required>
+                
+                                        <label for="cont-nuev" class="col-form-label textSecondary fw-semibold">
+                                            Nueva contraseña:
+                                        </label>
+                
+                                        <input type="password" class="form-control" id="cont-nuev" autocomplete="new-password"
+                                            minlength="6" required>
+                
+                                        <label for="r-cont-nueva" class="col-form-label textSecondary fw-semibold">
+                                            Repetir nueva contraseña:
+                                        </label>
+                
+                                        <input type="password" class="form-control" id="r-cont-nueva" autocomplete="new-password"
+                                            minlength="6" required>
+                
+                                    </div>
+                
+                                    <div id="mensajeCambioContrasena" class="mt-3" role="status" aria-live="polite">
+                                    </div>
+                
+                                </form>
+                
+                            </div>
+                
+                            <div class="modal-footer">
+                
+                                <button class="btn btn-success textMain btnGeneric" type="submit" form="formCambioContrasena">
+                                    Cambiar
+                                </button>
+                
+                                <button class="btn btn-outline-dark" type="button" data-bs-dismiss="modal">
+                                    Cancelar
+                                </button>
+                
+                            </div>
+                
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid containerP ">
+        <div class="row">
+            <div class="col-sm-1 navbarStyles" id="barMenu" >
+                <ul class="nav nav-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link active textMain fw-semibold" aria-current="page" href="#">
+                            <i class="bi bi-boxes"></i> Resumen 
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./pedidos.html">
+                            <i class="bi bi-box2-heart"></i> Pedidos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./clientes.html">
+                            <i class="bi bi-people"> Clientes</i>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./inventario.html" >
+                            <i class="bi bi-basket2-fill"></i> Inventario
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./cobranza.html">
+                            <i class="bi bi-cash-stack"></i> Cobranza
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./economia.html">
+                            <i class="bi bi-cash-coin"></i> Economia
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="col">
+            
+                <!-- ================================== -->
+                <!-- INDICADORES PRINCIPALES            -->
+                <!-- ================================== -->
+            
+                <div class="row">
+            
+                    <!-- Pedidos del día -->
+                    <div class="col paddingCard">
+                        <div class="card fw-semibold text-center">
+                            <div class="card-header">
+                                Pedidos hoy
+                            </div>
+            
+                            <div class="card-body">
+                                <a href="./pedidos.html">
+                                    <h2 id="pedidosHoy" class="textSecondary fw-semibold">—</h2>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+            
+            
+                    <!-- Ingresos del mes -->
+                    <div class="col paddingCard">
+                        <div class="card fw-semibold text-center">
+                            <div class="card-header">
+                                Ingresos del mes
+                            </div>
+            
+                            <div class="card-body">
+                                <a href="./pedidos.html">
+                                    <h2 id="ingresosMes" class="textSecondary fw-semibold">—</h2>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+            
+            
+                    <!-- Clientes con deudas -->
+                    <div class="col paddingCard">
+                        <div class="card fw-semibold text-center">
+                            <div class="card-header">
+                                Clientes con deudas
+                            </div>
+            
+                            <div class="card-body">
+                                <a href="./cobranza.html">
+                                    <h2 id="clientesDeuda" class="textSecondary fw-semibold text-danger">—</h2>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+            
+            
+                    <!-- Gastos del mes -->
+                    <div class="col paddingCard">
+                        <div class="card textSecondary fw-semibold text-center">
+                            <div class="card-header">
+                                Gastos del mes
+                            </div>
+            
+                            <div class="card-body">
+                                <a href="./economia.html">
+                                    <h2 id="gastosMes" class="textSecondary fw-semibold">—</h2>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+            
+                </div>
+            
+            
+                <!-- ================================== -->
+                <!-- ALERTAS DINÁMICAS                  -->
+                <!-- ================================== -->
+                
+                <!-- Alerta de inventario -->
+                <div id="alertaInventario" class="alert alert-warning alert-dismissible fade show d-none" role="alert">
+                
+                    <a href="./inventario.html" class="text-dark text-decoration-none">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <strong id="cantidadInventario"></strong>
+                        <span id="textoInventario"></span>
+                    </a>
+                
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar">
+                    </button>
+                
+                </div>
+                
+                
+                <!-- Alerta de cobranza -->
+                <div id="alertaCobranza" class="alert alert-danger alert-dismissible fade show d-none" role="alert">
+                
+                    <a href="./cobranza.html" class="text-dark text-decoration-none">
+                        <i class="bi bi-exclamation-octagon-fill"></i>
+                        <strong id="cantidadFacturas"></strong>
+                        <span id="textoFacturas"></span>
+                    </a>
+                
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar">
+                    </button>
+                
+                </div>
+            
+            </div>
+            
+        </div>
+        
+    </div>
+    
+
+</body>
+</html>
