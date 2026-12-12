@@ -1,0 +1,755 @@
+
+<!DOCTYPE html>
+<html lang="es-CO">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Caja | El Castillo Ambulante</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css">
+
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="./css/styles.css">
+
+    <!-- Scripts -->
+    <script src="./javasScript/auth.js"></script>
+    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="./javasScript/caja.js" defer></script>
+</head>
+
+<body>
+
+    <!-- BARRA SUPERIOR -->
+    <div class="container-fluid navbarStyles">
+        <div class="row">
+
+            <div class="col">
+                <a href="./dashboard.html" class="navbar-brand textMain fw-semibold">
+                    <img src="./img/logo.png" alt="logo" width="60" height="60"
+                        class="d-inline-block align-text-center">
+                    Caja
+                </a>
+            </div>
+
+            <div class="col d-flex justify-content-end align-items-center">
+                <button class="btn btn-secondary textMain fw-semibold" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#barMenu"
+                    aria-expanded="false" aria-controls="barMenu" id="btnGeneric">
+                    <i class="bi bi-list"></i> Menú
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MENÚ LATERAL -->
+    <div class="container-fluid containerP">
+        <div class="row">
+
+            <div class="col-sm-1 navbarStyles" id="barMenu">
+
+                <ul class="nav nav-tabs">
+
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold"
+                            href="./dashboard.html">
+
+                            <i class="bi bi-boxes"></i> Resumen
+
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link active textMain fw-semibold"
+                            aria-current="page"
+                            href="./caja.html">
+
+                            <i class="bi bi-dropbox"></i> Caja
+
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold"
+                            href="./pedidos.html">
+
+                            <i class="bi bi-cart"></i> Ventas
+
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold"
+                            href="./inventario.html">
+
+                            <i class="bi bi-basket2-fill"></i> Inventario
+
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./economia.html">
+                            <i class="bi bi-cash-coin"></i> Economía
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./reportes.html">
+                            <i class="bi bi-file-earmark-bar-graph"></i> Reportes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold"
+                            href="./configuracion.html">
+
+                            <i class="bi bi-gear"></i> Configuración
+
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+            <!-- CONTENIDO PRINCIPAL -->
+            <div class="col-lg-11">
+
+                <!-- ENCABEZADO -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+
+                    <div>
+                        <h2 class="h5 textSecondary fw-semibold mb-1">
+                            Administración de caja
+                        </h2>
+
+                        <p class="textSecondary mb-0">
+                            Controla la apertura, los movimientos y el cierre diario del efectivo.
+                        </p>
+                    </div>
+
+                    <div class="textSecondary fw-semibold mt-2 mt-md-0">
+                        <i class="bi bi-calendar3"></i>
+                        <span id="fechaActualCaja">--/--/----</span>
+                    </div>
+
+                </div>
+
+                <div id="mensajeCaja" class="mb-3" role="status" aria-live="polite"></div>
+
+                <!-- PESTAÑAS -->
+                <ul class="nav nav-tabs nav-tabs-g" id="tabCaja" role="tablist">
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g active" id="caja-dia-tab"
+                            data-bs-toggle="tab" data-bs-target="#caja-dia-pane"
+                            type="button" role="tab" aria-controls="caja-dia-pane"
+                            aria-selected="true">
+                            <i class="bi bi-cash-stack"></i> Caja del día
+                        </button>
+                    </li>
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g" id="movimientos-caja-tab"
+                            data-bs-toggle="tab" data-bs-target="#movimientos-caja-pane"
+                            type="button" role="tab" aria-controls="movimientos-caja-pane"
+                            aria-selected="false">
+                            <i class="bi bi-arrow-left-right"></i> Movimientos
+                        </button>
+                    </li>
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g" id="historial-caja-tab"
+                            data-bs-toggle="tab" data-bs-target="#historial-caja-pane"
+                            type="button" role="tab" aria-controls="historial-caja-pane"
+                            aria-selected="false">
+                            <i class="bi bi-clock-history"></i> Historial
+                        </button>
+                    </li>
+
+                </ul>
+
+                <div class="tab-content pt-3" id="contenidoCaja">
+
+                    <!-- ===================================== -->
+                    <!-- PESTAÑA CAJA DEL DÍA -->
+                    <!-- ===================================== -->
+
+                    <div class="tab-pane fade show active" id="caja-dia-pane"
+                        role="tabpanel" aria-labelledby="caja-dia-tab" tabindex="0">
+
+                        <!-- ESTADO DE CAJA -->
+                        <div class="card mb-4">
+                            <div class="card-body">
+
+                                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+
+                                    <div>
+                                        <h2 class="h5 textSecondary fw-semibold mb-1">
+                                            Estado de la caja
+                                        </h2>
+
+                                        <p class="textSecondary mb-0">
+                                            Situación actual de la caja del establecimiento.
+                                        </p>
+                                    </div>
+
+                                    <span id="estadoCaja"
+                                        class="badge bg-secondary fs-6 mt-2 mt-md-0">
+                                        Consultando...
+                                    </span>
+
+                                </div>
+
+                                <!-- CAJA CERRADA -->
+                                <div id="cajaCerrada" class="text-center py-4">
+
+                                    <i class="bi bi-cash-register textSecondary"
+                                        style="font-size: 3rem;"></i>
+
+                                    <h3 class="h5 textSecondary fw-semibold mt-3">
+                                        No hay una caja abierta
+                                    </h3>
+
+                                    <p class="textSecondary">
+                                        Para registrar ventas en efectivo debes abrir la caja del día.
+                                    </p>
+
+                                    <button class="btn btn-success textMain fw-semibold btnGeneric"
+                                        type="button" id="btnMostrarApertura">
+                                        <i class="bi bi-unlock"></i> Abrir caja
+                                    </button>
+
+                                </div>
+
+                                <!-- CAJA ABIERTA -->
+                                <div id="cajaAbierta" class="d-none">
+
+                                    <div class="row g-3 mb-4">
+
+                                        <div class="col-md-4">
+                                            <div class="border rounded p-3 h-100">
+                                                <p class="textSecondary mb-1">
+                                                    Efectivo inicial
+                                                </p>
+
+                                                <h3 class="h4 textSecondary fw-semibold mb-0"
+                                                    id="valorEfectivoInicial">
+                                                    $0
+                                                </h3>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="border rounded p-3 h-100">
+                                                <p class="textSecondary mb-1">
+                                                    Ingresos y egresos netos
+                                                </p>
+
+                                                <h3 class="h4 textSecondary fw-semibold mb-0"
+                                                    id="valorMovimientosNetos">
+                                                    $0
+                                                </h3>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="border rounded p-3 h-100">
+                                                <p class="textSecondary mb-1">
+                                                    Efectivo esperado
+                                                </p>
+
+                                                <h3 class="h4 text-success fw-semibold mb-0"
+                                                    id="valorEfectivoEsperado">
+                                                    $0
+                                                </h3>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center">
+
+                                        <div class="textSecondary small mb-2">
+                                            <i class="bi bi-info-circle"></i>
+                                            Las ventas en efectivo se registran automáticamente.
+                                        </div>
+
+                                        <div class="d-flex flex-wrap gap-2">
+
+                                            <button class="btn btn-outline-success fw-semibold"
+                                                type="button" id="btnMostrarMovimiento">
+                                                <i class="bi bi-plus-circle"></i> Movimiento
+                                            </button>
+
+                                            <button class="btn btn-danger text-white fw-semibold"
+                                                type="button" id="btnMostrarCierre">
+                                                <i class="bi bi-lock"></i> Cerrar caja
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- RESUMEN DE MOVIMIENTOS -->
+                        <div class="card mb-4">
+                            <div class="card-body">
+
+                                <h2 class="h5 textSecondary fw-semibold mb-3">
+                                    Resumen de movimientos
+                                </h2>
+
+                                <div class="row g-3">
+
+                                    <div class="col-md-6">
+                                        <div class="border rounded p-3">
+                                            <p class="textSecondary mb-1">
+                                                Total de ingresos
+                                            </p>
+
+                                            <h3 class="h5 text-success fw-semibold mb-0"
+                                                id="totalIngresosCaja">
+                                                $0
+                                            </h3>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="border rounded p-3">
+                                            <p class="textSecondary mb-1">
+                                                Total de egresos
+                                            </p>
+
+                                            <h3 class="h5 text-danger fw-semibold mb-0"
+                                                id="totalEgresosCaja">
+                                                $0
+                                            </h3>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- INFORMACIÓN DE CIERRE -->
+                        <div id="resumenCajaCerrada" class="card d-none mb-4">
+                            <div class="card-body">
+
+                                <h2 class="h5 textSecondary fw-semibold mb-3">
+                                    Resultado del cierre
+                                </h2>
+
+                                <div class="row g-3">
+
+                                    <div class="col-md-4">
+                                        <p class="textSecondary mb-1">
+                                            Efectivo esperado
+                                        </p>
+
+                                        <h3 class="h5 fw-semibold"
+                                            id="cierreEfectivoEsperado">
+                                            $0
+                                        </h3>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <p class="textSecondary mb-1">
+                                            Efectivo contado
+                                        </p>
+
+                                        <h3 class="h5 fw-semibold"
+                                            id="cierreEfectivoContado">
+                                            $0
+                                        </h3>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <p class="textSecondary mb-1">
+                                            Diferencia
+                                        </p>
+
+                                        <h3 class="h5 fw-semibold"
+                                            id="cierreDiferencia">
+                                            $0
+                                        </h3>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- ===================================== -->
+                    <!-- PESTAÑA MOVIMIENTOS -->
+                    <!-- ===================================== -->
+
+                    <div class="tab-pane fade" id="movimientos-caja-pane"
+                        role="tabpanel" aria-labelledby="movimientos-caja-tab" tabindex="0">
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+
+                            <div>
+                                <h2 class="h5 textSecondary fw-semibold mb-1">
+                                    Movimientos de caja
+                                </h2>
+
+                                <p class="textSecondary mb-0">
+                                    Consulta los ingresos y egresos registrados en la caja.
+                                </p>
+                            </div>
+
+                            <button class="btn btn-success textMain fw-semibold btnGeneric mt-2 mt-md-0"
+                                type="button" id="btnNuevoMovimiento">
+                                <i class="bi bi-plus-square"></i> Nuevo movimiento
+                            </button>
+
+                        </div>
+
+                        <div id="mensajeMovimientosCaja" class="mb-3"
+                            role="status" aria-live="polite"></div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Tipo</th>
+                                        <th>Descripción</th>
+                                        <th class="text-end">Valor</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tablaMovimientosCaja">
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">
+                                            Cargando movimientos...
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+                        </div>
+
+                    </div>
+
+                    <!-- ===================================== -->
+                    <!-- PESTAÑA HISTORIAL -->
+                    <!-- ===================================== -->
+
+                    <div class="tab-pane fade" id="historial-caja-pane"
+                        role="tabpanel" aria-labelledby="historial-caja-tab" tabindex="0">
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+
+                            <div>
+                                <h2 class="h5 textSecondary fw-semibold mb-1">
+                                    Historial de cajas
+                                </h2>
+
+                                <p class="textSecondary mb-0">
+                                    Consulta las jornadas anteriores, sus ventas y sus cierres.
+                                </p>
+                            </div>
+
+                            <button class="btn btn-outline-secondary fw-semibold mt-2 mt-md-0"
+                                type="button" id="btnActualizarHistorialCaja">
+                                <i class="bi bi-arrow-clockwise"></i> Actualizar
+                            </button>
+
+                        </div>
+
+                        <div id="mensajeHistorialCaja" class="mb-3"
+                            role="status" aria-live="polite"></div>
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover align-middle">
+
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Estado</th>
+                                        <th class="text-end">Base inicial</th>
+                                        <th class="text-end">Total ventas</th>
+                                        <th class="text-end">Efectivo esperado</th>
+                                        <th class="text-end">Efectivo contado</th>
+                                        <th class="text-end">Diferencia</th>
+                                        <th>Detalle</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tablaHistorialCaja">
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted">
+                                            Selecciona la pestaña para consultar el historial.
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- MODAL APERTURA DE CAJA -->
+    <!-- ===================================== -->
+
+    <div class="modal fade" id="modalAperturaCaja" tabindex="-1"
+        aria-labelledby="tituloModalAperturaCaja" aria-hidden="true">
+
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <form id="formAperturaCaja">
+
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="tituloModalAperturaCaja">
+                            Apertura de caja
+                        </h2>
+
+                        <button type="button" class="btn-close"
+                            data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <p class="textSecondary">
+                            Registra el dinero en efectivo disponible al comenzar la jornada.
+                        </p>
+
+                        <div class="mb-3">
+                            <label for="efectivoInicialCaja"
+                                class="form-label textSecondary fw-semibold">
+                                Efectivo inicial
+                            </label>
+
+                            <input type="number" class="form-control"
+                                id="efectivoInicialCaja" min="0" step="0.01"
+                                value="0" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="notasAperturaCaja"
+                                class="form-label textSecondary fw-semibold">
+                                Observaciones (opcional)
+                            </label>
+
+                            <textarea class="form-control" id="notasAperturaCaja"
+                                rows="2" maxlength="250"></textarea>
+                        </div>
+
+                        <div id="mensajeFormularioApertura"
+                            class="small" role="alert"></div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button" class="btn btn-outline-dark fw-semibold"
+                            data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                            class="btn btn-success textMain fw-semibold btnGeneric"
+                            id="btnAbrirCaja">
+                            Abrir caja
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- MODAL MOVIMIENTO MANUAL -->
+    <!-- ===================================== -->
+
+    <div class="modal fade" id="modalMovimientoCaja" tabindex="-1"
+        aria-labelledby="tituloModalMovimientoCaja" aria-hidden="true">
+
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <form id="formMovimientoCaja">
+
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="tituloModalMovimientoCaja">
+                            Nuevo movimiento de caja
+                        </h2>
+
+                        <button type="button" class="btn-close"
+                            data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="mb-3">
+                            <label for="tipoMovimientoCaja"
+                                class="form-label textSecondary fw-semibold">
+                                Tipo de movimiento
+                            </label>
+
+                            <select class="form-select" id="tipoMovimientoCaja" required>
+                                <option value="">Selecciona una opción</option>
+                                <option value="ENT">Ingreso</option>
+                                <option value="SAL">Egreso</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="valorMovimientoCaja"
+                                class="form-label textSecondary fw-semibold">
+                                Valor
+                            </label>
+
+                            <input type="number" class="form-control"
+                                id="valorMovimientoCaja" min="0.01"
+                                step="0.01" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="descripcionMovimientoCaja"
+                                class="form-label textSecondary fw-semibold">
+                                Descripción
+                            </label>
+
+                            <textarea class="form-control"
+                                id="descripcionMovimientoCaja" rows="3"
+                                maxlength="250" required></textarea>
+                        </div>
+
+                        <div id="mensajeFormularioMovimiento"
+                            class="small" role="alert"></div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button" class="btn btn-outline-dark fw-semibold"
+                            data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                            class="btn btn-success textMain fw-semibold btnGeneric"
+                            id="btnGuardarMovimiento">
+                            Registrar movimiento
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- MODAL CIERRE DE CAJA -->
+    <!-- ===================================== -->
+
+    <div class="modal fade" id="modalCierreCaja" tabindex="-1"
+        aria-labelledby="tituloModalCierreCaja" aria-hidden="true">
+
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <form id="formCierreCaja">
+
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="tituloModalCierreCaja">
+                            Cierre de caja
+                        </h2>
+
+                        <button type="button" class="btn-close"
+                            data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="alert alert-warning">
+                            Antes de cerrar, cuenta el dinero físico disponible en caja.
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="efectivoContadoCaja"
+                                class="form-label textSecondary fw-semibold">
+                                Efectivo contado
+                            </label>
+
+                            <input type="number" class="form-control"
+                                id="efectivoContadoCaja" min="0"
+                                step="0.01" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label textSecondary fw-semibold">
+                                Efectivo esperado
+                            </label>
+
+                            <input type="text" class="form-control"
+                                id="efectivoEsperadoCierreModal" readonly>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="notasCierreCaja"
+                                class="form-label textSecondary fw-semibold">
+                                Observaciones (opcional)
+                            </label>
+
+                            <textarea class="form-control" id="notasCierreCaja"
+                                rows="2" maxlength="250"></textarea>
+                        </div>
+
+                        <div id="mensajeFormularioCierre"
+                            class="small" role="alert"></div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button" class="btn btn-outline-dark fw-semibold"
+                            data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                            class="btn btn-danger text-white fw-semibold"
+                            id="btnCerrarCaja">
+                            Confirmar cierre
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

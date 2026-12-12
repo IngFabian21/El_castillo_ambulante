@@ -1,54 +1,62 @@
-USE db_softemp;
 
--- Desactivar temporalmente las restricciones de relaciones
+USE db_elcastillo;
+
+-- IMPORTANTE: realiza una copia de seguridad antes de ejecutar.
+
 SET FOREIGN_KEY_CHECKS = 0;
 
--- ==========================================
--- 1. ELIMINAR TODOS LOS REGISTROS
--- ==========================================
+DROP PROCEDURE IF EXISTS reiniciar_datos;
 
-DELETE FROM payment_allocations;
-DELETE FROM collection_payments;
-DELETE FROM collections;
+DELIMITER $$
 
-DELETE FROM details;
-DELETE FROM t_orders;
+CREATE PROCEDURE reiniciar_datos()
+BEGIN
+    DECLARE terminado INT DEFAULT 0;
+    DECLARE nombre_tabla VARCHAR(255);
 
-DELETE FROM accountings;
-DELETE FROM concept_details;
+    DECLARE tablas CURSOR FOR
+        SELECT TABLE_NAME
+        FROM INFORMATION_SCHEMA.TABLES
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_TYPE = 'BASE TABLE'
+          AND TABLE_NAME NOT IN (
+              'users',
+              'payment_methods',
+              'zones',
+              'unit_types'
+          );
 
-DELETE FROM inventory_months;
-DELETE FROM inventorys;
-DELETE FROM products;
-DELETE FROM unit_types;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND
+        SET terminado = 1;
 
-DELETE FROM referencess;
-DELETE FROM clients;
+    OPEN tablas;
 
--- ==========================================
--- 2. REINICIAR LOS CONTADORES AUTO_INCREMENT
--- ==========================================
+    bucle: LOOP
+        FETCH tablas INTO nombre_tabla;
 
-ALTER TABLE payment_allocations AUTO_INCREMENT = 1;
-ALTER TABLE collection_payments AUTO_INCREMENT = 1;
-ALTER TABLE collections AUTO_INCREMENT = 1;
+        IF terminado = 1 THEN
+            LEAVE bucle;
+        END IF;
 
-ALTER TABLE details AUTO_INCREMENT = 1;
-ALTER TABLE t_orders AUTO_INCREMENT = 1;
+        SET @sql = CONCAT(
+            'TRUNCATE TABLE `',
+            REPLACE(nombre_tabla, '`', '``'),
+            '`'
+        );
 
-ALTER TABLE accountings AUTO_INCREMENT = 1;
-ALTER TABLE concept_details AUTO_INCREMENT = 1;
+        PREPARE consulta FROM @sql;
+        EXECUTE consulta;
+        DEALLOCATE PREPARE consulta;
 
-ALTER TABLE inventory_months AUTO_INCREMENT = 1;
-ALTER TABLE inventorys AUTO_INCREMENT = 1;
-ALTER TABLE products AUTO_INCREMENT = 1;
-ALTER TABLE unit_types AUTO_INCREMENT = 1;
+    END LOOP;
 
-ALTER TABLE referencess AUTO_INCREMENT = 1;
-ALTER TABLE clients AUTO_INCREMENT = 1;
+    CLOSE tablas;
+END$$
 
--- ==========================================
--- 3. RESTABLECER LAS RELACIONES
--- ==========================================
+DELIMITER ;
+
+CALL reiniciar_datos();
+
+DROP PROCEDURE IF EXISTS reiniciar_datos;
 
 SET FOREIGN_KEY_CHECKS = 1;

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Configuración | El Castillo Ambulante</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css">
+
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+
+<body>
+    <!-- Scripts -->
+    <script src="./javasScript/auth.js"></script>
+    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="./javasScript/configuracion.js" defer></script>
+
+    <!-- Barra superior: conserva la estructura visual de Pedidos -->
+    <div class="container-fluid navbarStyles">
+        <div class="row">
+            <div class="col">
+                <a href="./dashboard.html" class="navbar-brand textMain fw-semibold">
+                    <img src="./img/logo.png" alt="logo" width="60" height="60"
+                        class="d-inline-block align-text-center">
+                    Configuración
+                </a>
+            </div>
+            <div class="col d-flex justify-content-end align-items-center">
+                <button class="btn btn-secondary textMain fw-semibold" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#barMenu" aria-expanded="false" aria-controls="barMenu" id="btnGeneric">
+                    <i class="bi bi-list"></i> Menú
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menú lateral: misma estructura de navegación que Pedidos -->
+    <div class="container-fluid containerP">
+        <div class="row">
+            <div class="col-sm-1 navbarStyles" id="barMenu">
+                <ul class="nav nav-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./dashboard.html">
+                            <i class="bi bi-boxes"></i> Resumen
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./caja.html">
+                    
+                            <i class="bi bi-dropbox"></i> Caja
+                    
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./pedidos.html">
+                            <i class="bi bi-cart"></i> Ventas
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./inventario.html">
+                            <i class="bi bi-basket2-fill"></i> Inventario
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./economia.html">
+                            <i class="bi bi-cash-coin"></i> Economía
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./reportes.html">
+                           <i class="bi bi-file-earmark-bar-graph"></i> Reportes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active textMain fw-semibold" href="#" aria-current="page">
+                            <i class="bi bi-gear"></i> Configuración
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Contenido de configuración -->
+            <div class="col-lg-11">
+                <ul class="nav nav-tabs nav-tabs-g" id="tabConfiguracion" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g active" id="zonas-tab" data-bs-toggle="tab"
+                            data-bs-target="#zonas-tab-pane" type="button" role="tab"
+                            aria-controls="zonas-tab-pane" aria-selected="true">
+                            Zonas
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g" id="unidades-tab" data-bs-toggle="tab"
+                            data-bs-target="#unidades-tab-pane" type="button" role="tab"
+                            aria-controls="unidades-tab-pane" aria-selected="false">
+                            Unidades de medida
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g" id="pagos-tab" data-bs-toggle="tab"
+                            data-bs-target="#pagos-tab-pane" type="button" role="tab"
+                            aria-controls="pagos-tab-pane" aria-selected="false">
+                            Métodos de pago
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content pt-3" id="contenidoConfiguracion">
+                    <!-- Pestaña Zonas -->
+                    <div class="tab-pane fade show active" id="zonas-tab-pane" role="tabpanel"
+                        aria-labelledby="zonas-tab" tabindex="0">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                            <div>
+                                <h2 class="h5 textSecondary fw-semibold mb-1">Zonas del establecimiento</h2>
+                                <p class="textSecondary mb-0">Cada producto estará asociado a una zona física.</p>
+                            </div>
+                            <button class="btn btn-success textMain fw-semibold btnGeneric" type="button"
+                                id="btnNuevaZona">
+                                <i class="bi bi-plus-square"></i> Nueva zona
+                            </button>
+                        </div>
+
+                        <div id="mensajeZonas" class="mb-3" role="status" aria-live="polite"></div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Descripción</th>
+                                        <th>Estado</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaZonas">
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">Cargando zonas...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    
+                    <!-- Pestaña Unidades de medida -->
+                    <div class="tab-pane fade" id="unidades-tab-pane" role="tabpanel" aria-labelledby="unidades-tab" tabindex="0">
+                    
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                            <div>
+                                <h2 class="h5 textSecondary fw-semibold mb-1">Unidades de medida</h2>
+                                <p class="textSecondary mb-0">
+                                    Administra las unidades utilizadas en productos e insumos.
+                                </p>
+                            </div>
+                    
+                            <button class="btn btn-success textMain fw-semibold btnGeneric" type="button" id="btnNuevaUnidad">
+                                <i class="bi bi-plus-square"></i> Nueva unidad
+                            </button>
+                        </div>
+                    
+                        <div id="mensajeUnidades" class="mb-3" role="status" aria-live="polite"></div>
+                    
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Descripción</th>
+                                        <th>Estado</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaUnidades">
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">
+                                            Cargando unidades...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    
+                    
+                    <!-- Pestaña Métodos de pago -->
+                    <div class="tab-pane fade" id="pagos-tab-pane" role="tabpanel" aria-labelledby="pagos-tab" tabindex="0">
+                    
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                            <div>
+                                <h2 class="h5 textSecondary fw-semibold mb-1">Métodos de pago</h2>
+                                <p class="textSecondary mb-0">
+                                    Administra los medios de pago disponibles para registrar ventas.
+                                </p>
+                            </div>
+                    
+                            <button class="btn btn-success textMain fw-semibold btnGeneric" type="button" id="btnNuevoMetodoPago">
+                                <i class="bi bi-plus-square"></i> Nuevo método
+                            </button>
+                        </div>
+                    
+                        <div id="mensajeMetodosPago" class="mb-3" role="status" aria-live="polite"></div>
+                    
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre del método</th>
+                                        <th>Estado</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaMetodosPago">
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted">
+                                            Cargando métodos de pago...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para crear y editar unidades -->
+    <div class="modal fade" id="modalUnidad" tabindex="-1" aria-labelledby="tituloModalUnidad" aria-hidden="true">
+    
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="formUnidad">
+    
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="tituloModalUnidad">
+                            Nueva unidad
+                        </h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+    
+                    <div class="modal-body">
+                        <input type="hidden" id="idUnidad">
+    
+                        <div class="mb-3">
+                            <label for="nombreUnidad" class="form-label textSecondary fw-semibold">
+                                Nombre de la unidad
+                            </label>
+                            <input type="text" class="form-control" id="nombreUnidad" maxlength="50" required>
+                        </div>
+    
+                        <div class="mb-2">
+                            <label for="descripcionUnidad" class="form-label textSecondary fw-semibold">
+                                Descripción (opcional)
+                            </label>
+                            <textarea class="form-control" id="descripcionUnidad" rows="3" maxlength="255"></textarea>
+                        </div>
+    
+                        <div id="mensajeFormularioUnidad" class="small" role="alert"></div>
+                    </div>
+    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-dark fw-semibold" data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+    
+                        <button type="submit" class="btn btn-success textMain fw-semibold btnGeneric" id="btnGuardarUnidad">
+                            Guardar
+                        </button>
+                    </div>
+    
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para crear y editar métodos de pago -->
+    <div class="modal fade" id="modalMetodoPago" tabindex="-1" aria-labelledby="tituloModalMetodoPago" aria-hidden="true">
+    
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="formMetodoPago">
+    
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="tituloModalMetodoPago">
+                            Nuevo método de pago
+                        </h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+    
+                    <div class="modal-body">
+                        <input type="hidden" id="idMetodoPago">
+    
+                        <div class="mb-3">
+                            <label for="nombreMetodoPago" class="form-label textSecondary fw-semibold">
+                                Nombre del método de pago
+                            </label>
+                            <input type="text" class="form-control" id="nombreMetodoPago" maxlength="60" required>
+                        </div>
+    
+                        <div id="mensajeFormularioMetodoPago" class="small" role="alert"></div>
+                    </div>
+    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-dark fw-semibold" data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+    
+                        <button type="submit" class="btn btn-success textMain fw-semibold btnGeneric"
+                            id="btnGuardarMetodoPago">
+                            Guardar
+                        </button>
+                    </div>
+    
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal para crear y editar zonas -->
+    <div class="modal fade" id="modalZona" tabindex="-1" aria-labelledby="tituloModalZona" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="formZona">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="tituloModalZona">Nueva zona</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="idZona">
+                        <div class="mb-3">
+                            <label for="nombreZona" class="form-label textSecondary fw-semibold">Nombre de la zona</label>
+                            <input type="text" class="form-control" id="nombreZona" maxlength="100" required>
+                        </div>
+                        <div class="mb-2">
+                            <label for="descripcionZona" class="form-label textSecondary fw-semibold">Descripción (opcional)</label>
+                            <textarea class="form-control" id="descripcionZona" rows="3" maxlength="255"></textarea>
+                        </div>
+                        <div id="mensajeFormularioZona" class="small" role="alert"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-dark fw-semibold" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-success textMain fw-semibold btnGeneric" id="btnGuardarZona">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

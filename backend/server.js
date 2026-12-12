@@ -5,12 +5,14 @@ import dotenv from "dotenv";
 import pool from "./config/database.js";
 
 import authRoutes from "./routes/authRoutes.js";
-import clientesRoutes from "./routes/clientesRoutes.js";
 import inventarioRoutes from "./routes/inventarioRoutes.js";
 import referenciasRoutes from "./routes/referenciasRoutes.js";
 import pedidosRoutes from "./routes/pedidosRoutes.js";
-import cobranzaRoutes from "./routes/cobranzaRoutes.js";
 import economiaRoutes from "./routes/economiaRoutes.js";
+import configuracionRoutes from "./routes/configuracionRoutes.js";
+import ventasRoutes from "./routes/ventasRouter.js";
+import cajaRoutes from "./routes/cajaRouter.js";
+import reportesRoutes from "./routes/reportesRouter.js";
 
 dotenv.config();
 
@@ -38,12 +40,14 @@ app.get("/", (req, res) => {
 // ========================================
 
 app.use("/api/auth", authRoutes);
-app.use("/api/clientes", clientesRoutes);
 app.use("/api/inventario", inventarioRoutes);
 app.use("/api/referencias", referenciasRoutes);
 app.use("/api/pedidos", pedidosRoutes);
-app.use("/api/cobranza", cobranzaRoutes);
 app.use("/api/economia", economiaRoutes);
+app.use("/api/configuracion", configuracionRoutes);
+app.use("/api/ventas", ventasRoutes);
+app.use("/api/caja", cajaRoutes);
+app.use("/api/reportes", reportesRoutes);
 
 // ========================================
 // VERIFICAR CONEXIÓN A MYSQL

@@ -1,48 +1,51 @@
 body {
-  background-color: #FBF6EC;
+  background-color: #F4FAFE;
+  color: #244477;
+}
+
+.navbarStyles {
+  background-color: #173B83;
 }
 
 .nav-tabs-g {
-  border-bottom: 1px solid #E8D9BE;
+  border-bottom: 1px solid #C9E2F3;
 }
 
 .nav-tabs-g .nav-link-g {
   border: none;
-  border-radius: 0;
+  border-radius: 8px 8px 0 0;
   background: transparent;
-  color: #2E4D3E;
-  font-weight: 500;
+  color: #244477;
+  font-weight: 600;
   padding: 0.65rem 1rem;
-  border-bottom: 2px solid transparent;
+  border-bottom: 3px solid transparent;
   margin-bottom: -1px;
-}
-
-.navbarStyles {
-  background-color: #B8471F;
+  transition: all 0.2s ease;
 }
 
 .nav-tabs-g .nav-link-g:hover {
-  color: #B8471F;
+  color: #173B83;
+  background-color: #E5F5FD;
   border-color: transparent;
 }
 
 .nav-tabs-g .nav-link-g.active {
   background: transparent;
-  color: #B8471F;
-  border-bottom: 2px solid #B8471F;
+  color: #173B83;
+  border-bottom: 3px solid #F5CE4E;
 }
 
 a {
-  text-decoration-color: #2E4D3E;
-  color: #2E4D3E;
+  text-decoration-color: #244477;
+  color: #244477;
 }
 
 .textMain {
-  color: #FBF6EC;
+  color: #FBFDFF;
 }
 
 .textSecondary {
-  color: #2E4D3E;
+  color: #244477;
 }
 
 .paddingCard {
@@ -50,27 +53,69 @@ a {
   padding-right: 10px;
 }
 
-#dropdownUser {
-  background-color: #E8973A;
-}
-
 #cardDashboard {
-  background-color: #F4E4C7;
-}
-
-#btnGeneric {
-  background-color: #E8973A;
-  border-style: hidden;
-}
-
-.btnGeneric {
-  background-color: #E8973A;
-  border-style: hidden;
+  background-color: #E5F5FD;
+  border: 1px solid #C9E2F3;
+  border-radius: 12px;
 }
 
 .backgroundGen {
-  background-color: #F4E4C7;
-  border-style: hidden;
+  background-color: #E5F5FD;
+  border: 1px solid #C9E2F3;
+  border-radius: 10px;
+}
+
+#btnGeneric,
+.btnGeneric {
+  background-color: #F5CE4E;
+  color: #173B83;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+#btnGeneric:hover,
+.btnGeneric:hover {
+  background-color: #EB8048;
+  color: #FFFFFF;
+}
+
+#btnGeneric:focus,
+.btnGeneric:focus {
+  box-shadow: 0 0 0 0.2rem rgba(245, 206, 78, 0.35);
+}
+
+#dropdownUser {
+  background-color: #F5CE4E;
+  color: #173B83;
+  border: none;
+}
+
+.form-control,
+.form-select {
+  border-color: #C9E2F3;
+  border-radius: 8px;
+  color: #244477;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #173B83;
+  box-shadow: 0 0 0 0.2rem rgba(23, 59, 131, 0.12);
+}
+
+.table {
+  color: #244477;
+}
+
+.table thead th {
+  color: #173B83;
+  border-bottom-color: #C9E2F3;
+}
+
+.table tbody td {
+  border-bottom-color: #C9E2F3;
 }
 
 .date {

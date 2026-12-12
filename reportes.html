@@ -1,0 +1,1215 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reportes | El Castillo Ambulante</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css">
+
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+
+<body>
+
+    <!-- ==========================================
+         NAVEGACIÓN SUPERIOR
+    =========================================== -->
+
+    <div class="container-fluid navbarStyles">
+        <div class="row">
+
+            <div class="col">
+                <a href="#" class="navbar-brand textMain fw-semibold">
+                    <img src="./img/logo.png" alt="logo" width="60" height="60"
+                        class="d-inline-block align-text-center">
+                    Reportes
+                </a>
+            </div>
+
+            <div class="col d-flex justify-content-end align-items-center">
+                <button class="btn btn-secondary textMain fw-semibold"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#barMenu"
+                    aria-expanded="false"
+                    aria-controls="barMenu"
+                    id="btnGeneric">
+                    <i class="bi bi-list"></i> Menú
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==========================================
+         CONTENIDO PRINCIPAL
+    =========================================== -->
+
+    <div class="container-fluid containerP">
+        <div class="row">
+
+            <!-- ==========================================
+                 MENÚ LATERAL
+            =========================================== -->
+
+            <div class="col-sm-1 navbarStyles" id="barMenu">
+
+                <ul class="nav nav-tabs">
+
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./dashboard.html">
+                            <i class="bi bi-boxes"></i> Resumen
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./caja.html">
+                            <i class="bi bi-dropbox"></i> Caja
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./pedidos.html">
+                            <i class="bi bi-cart"></i> Ventas
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./inventario.html">
+                            <i class="bi bi-basket2-fill"></i> Inventario
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./economia.html">
+                            <i class="bi bi-cash-coin"></i> Economía
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link active textMain fw-semibold" href="#">
+                            <i class="bi bi-file-earmark-bar-graph"></i> Reportes
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./configuracion.html">
+                            <i class="bi bi-gear"></i> Configuración
+                        </a>
+                    </li>
+
+                    
+
+                </ul>
+            </div>
+
+            <!-- ==========================================
+                 MÓDULO DE REPORTES
+            =========================================== -->
+
+            <div class="col-lg-11">
+
+                <div id="mensajeReportes"></div>
+
+                <!-- PESTAÑAS PRINCIPALES -->
+
+                <ul class="nav nav-tabs nav-tabs-g"
+                    id="tabReportes"
+                    role="tablist">
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g active"
+                            id="ventasReporte-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#ventasReporte-pane"
+                            type="button"
+                            role="tab"
+                            aria-controls="ventasReporte-pane"
+                            aria-selected="true">
+                            Ventas
+                        </button>
+                    </li>
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g"
+                            id="gananciasReporte-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#gananciasReporte-pane"
+                            type="button"
+                            role="tab"
+                            aria-controls="gananciasReporte-pane"
+                            aria-selected="false">
+                            Ganancias
+                        </button>
+                    </li>
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g"
+                            id="inventarioReporte-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#inventarioReporte-pane"
+                            type="button"
+                            role="tab"
+                            aria-controls="inventarioReporte-pane"
+                            aria-selected="false">
+                            Inventario
+                        </button>
+                    </li>
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g"
+                            id="economiaReporte-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#economiaReporte-pane"
+                            type="button"
+                            role="tab"
+                            aria-controls="economiaReporte-pane"
+                            aria-selected="false">
+                            Economía
+                        </button>
+                    </li>
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g"
+                            id="cajaReporte-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#cajaReporte-pane"
+                            type="button"
+                            role="tab"
+                            aria-controls="cajaReporte-pane"
+                            aria-selected="false">
+                            Caja
+                        </button>
+                    </li>
+
+                </ul>
+
+                <div class="tab-content p-4 border border-top-0 rounded-bottom"
+                    id="tabReportesContent">
+
+                    <!-- ==========================================
+                         1. VENTAS
+                    =========================================== -->
+
+                    <div class="tab-pane fade show active"
+                        id="ventasReporte-pane"
+                        role="tabpanel"
+                        aria-labelledby="ventasReporte-tab"
+                        tabindex="0">
+
+                        <div class="row align-items-center">
+
+                            <div class="col">
+                                <h5 class="textMain fw-semibold">
+                                    Reporte de ventas
+                                </h5>
+
+                                <p class="textSecondary">
+                                    Consulta las ventas realizadas por periodo, zona y medio de pago.
+                                </p>
+                            </div>
+
+                            <div class="col-auto d-flex gap-2">
+
+                                <button type="button"
+                                    id="btnExcelVentasReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-file-earmark-excel"></i> Excel
+                                </button>
+
+                                <button type="button"
+                                    id="btnPdfVentasReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                                </button>
+
+                                <button type="button"
+                                    id="btnImprimirVentasReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-printer"></i>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- FILTROS -->
+
+                        <div class="card card-body mb-3">
+
+                            <div class="row g-3 align-items-end">
+
+                                <div class="col-lg-3 col-md-6">
+                                    <label for="fechaInicioVentas"
+                                        class="form-label textSecondary fw-semibold">
+                                        Fecha inicial
+                                    </label>
+
+                                    <input type="date"
+                                        id="fechaInicioVentas"
+                                        class="form-control textSecondary fw-semibold">
+                                </div>
+
+                                <div class="col-lg-3 col-md-6">
+                                    <label for="fechaFinVentas"
+                                        class="form-label textSecondary fw-semibold">
+                                        Fecha final
+                                    </label>
+
+                                    <input type="date"
+                                        id="fechaFinVentas"
+                                        class="form-control textSecondary fw-semibold">
+                                </div>
+
+                                <div class="col-lg-3 col-md-6">
+                                    <label for="zonaVentasReporte"
+                                        class="form-label textSecondary fw-semibold">
+                                        Zona
+                                    </label>
+
+                                    <select id="zonaVentasReporte"
+                                        class="form-select textSecondary fw-semibold">
+                                        <option value="">Todas las zonas</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-lg-3 col-md-6">
+                                    <label for="medioPagoVentasReporte"
+                                        class="form-label textSecondary fw-semibold">
+                                        Medio de pago
+                                    </label>
+
+                                    <select id="medioPagoVentasReporte"
+                                        class="form-select textSecondary fw-semibold">
+                                        <option value="">Todos los medios</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12 d-flex justify-content-end gap-2">
+
+                                    <button type="button"
+                                        id="btnLimpiarVentasReporte"
+                                        class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                        <i class="bi bi-eraser"></i> Limpiar
+                                    </button>
+
+                                    <button type="button"
+                                        id="btnBuscarVentasReporte"
+                                        class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                        <i class="bi bi-search"></i> Consultar
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- INDICADORES -->
+
+                        <div class="row text-center g-3 mb-4">
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Total vendido
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="totalVentasReporte">
+                                    $0
+                                </h4>
+                            </div>
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Cantidad de ventas
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="cantidadVentasReporte">
+                                    0
+                                </h4>
+                            </div>
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Promedio por venta
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="promedioVentasReporte">
+                                    $0
+                                </h4>
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- GRÁFICA -->
+
+                        <h5 class="textMain fw-semibold">
+                            Ventas por zona
+                        </h5>
+
+                        <div id="graficaVentasReporte"></div>
+
+                        <hr>
+
+                        <!-- TABLA -->
+
+                        <h5 class="textMain fw-semibold">
+                            Detalle de ventas
+                        </h5>
+
+                        <div class="table-responsive">
+
+                            <table class="table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>N.º venta</th>
+                                        <th>Medio de pago</th>
+                                        <th>Productos</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tablaVentasReporte">
+                                    <tr>
+                                        <td colspan="5" class="text-center">
+                                            Cargando información...
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ==========================================
+                         2. GANANCIAS
+                    =========================================== -->
+
+                    <div class="tab-pane fade"
+                        id="gananciasReporte-pane"
+                        role="tabpanel"
+                        aria-labelledby="gananciasReporte-tab"
+                        tabindex="0">
+
+                        <div class="row align-items-center">
+
+                            <div class="col">
+                                <h5 class="textMain fw-semibold">
+                                    Reporte de ganancias
+                                </h5>
+
+                                <p class="textSecondary">
+                                    Consulta la inversión, el valor vendido y la ganancia obtenida.
+                                </p>
+                            </div>
+
+                            <div class="col-auto d-flex gap-2">
+
+                                <button type="button"
+                                    id="btnExcelGananciasReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-file-earmark-excel"></i> Excel
+                                </button>
+
+                                <button type="button"
+                                    id="btnPdfGananciasReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                                </button>
+
+                                <button type="button"
+                                    id="btnImprimirGananciasReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-printer"></i>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- FILTROS -->
+
+                        <div class="card card-body mb-3">
+
+                            <div class="row g-3 align-items-end">
+
+                                <div class="col-md-4">
+                                    <label for="fechaInicioGanancias"
+                                        class="form-label textSecondary fw-semibold">
+                                        Fecha inicial
+                                    </label>
+
+                                    <input type="date"
+                                        id="fechaInicioGanancias"
+                                        class="form-control textSecondary fw-semibold">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label for="fechaFinGanancias"
+                                        class="form-label textSecondary fw-semibold">
+                                        Fecha final
+                                    </label>
+
+                                    <input type="date"
+                                        id="fechaFinGanancias"
+                                        class="form-control textSecondary fw-semibold">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label for="zonaGananciasReporte"
+                                        class="form-label textSecondary fw-semibold">
+                                        Zona
+                                    </label>
+
+                                    <select id="zonaGananciasReporte"
+                                        class="form-select textSecondary fw-semibold">
+                                        <option value="">Todas las zonas</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12 d-flex justify-content-end gap-2">
+
+                                    <button type="button"
+                                        id="btnLimpiarGananciasReporte"
+                                        class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                        <i class="bi bi-eraser"></i> Limpiar
+                                    </button>
+
+                                    <button type="button"
+                                        id="btnBuscarGananciasReporte"
+                                        class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                        <i class="bi bi-search"></i> Consultar
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- INDICADORES -->
+
+                        <div class="row text-center g-3 mb-4">
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Inversión
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="inversionGananciasReporte">
+                                    $0
+                                </h4>
+                            </div>
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Ventas
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="ventasGananciasReporte">
+                                    $0
+                                </h4>
+                            </div>
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Ganancia
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="gananciaGananciasReporte">
+                                    $0
+                                </h4>
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- GRÁFICA -->
+
+                        <h5 class="textMain fw-semibold">
+                            Inversión, ventas y ganancias por zona
+                        </h5>
+
+                        <div id="graficaGananciasReporte"></div>
+
+                        <hr>
+
+                        <!-- TABLA -->
+
+                        <h5 class="textMain fw-semibold">
+                            Detalle de ganancias por producto
+                        </h5>
+
+                        <div class="table-responsive">
+
+                            <table class="table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Zona</th>
+                                        <th>Cantidad</th>
+                                        <th>Inversión</th>
+                                        <th>Venta</th>
+                                        <th>Ganancia</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tablaGananciasReporte">
+                                    <tr>
+                                        <td colspan="6" class="text-center">
+                                            Consulta un periodo para visualizar la información.
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ==========================================
+                         3. INVENTARIO
+                    =========================================== -->
+
+                    <div class="tab-pane fade"
+                        id="inventarioReporte-pane"
+                        role="tabpanel"
+                        aria-labelledby="inventarioReporte-tab"
+                        tabindex="0">
+
+                        <div class="row align-items-center">
+
+                            <div class="col">
+                                <h5 class="textMain fw-semibold">
+                                    Reporte de inventario
+                                </h5>
+
+                                <p class="textSecondary">
+                                    Consulta las existencias y su valorización actual.
+                                </p>
+                            </div>
+
+                            <div class="col-auto d-flex gap-2">
+
+                                <button type="button"
+                                    id="btnExcelInventarioReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-file-earmark-excel"></i> Excel
+                                </button>
+
+                                <button type="button"
+                                    id="btnPdfInventarioReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                                </button>
+
+                                <button type="button"
+                                    id="btnImprimirInventarioReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-printer"></i>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- FILTROS -->
+
+                        <div class="card card-body mb-3">
+
+                            <div class="row g-3 align-items-end">
+
+                                <div class="col-md-4">
+                                    <label for="tipoInventarioReporte"
+                                        class="form-label textSecondary fw-semibold">
+                                        Tipo de inventario
+                                    </label>
+
+                                    <select id="tipoInventarioReporte"
+                                        class="form-select textSecondary fw-semibold">
+                                        <option value="PRODUCTOS">Productos</option>
+                                        <option value="INSUMOS">Insumos</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label for="zonaInventarioReporte"
+                                        class="form-label textSecondary fw-semibold">
+                                        Zona
+                                    </label>
+
+                                    <select id="zonaInventarioReporte"
+                                        class="form-select textSecondary fw-semibold">
+                                        <option value="">Todas las zonas</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label for="estadoInventarioReporte"
+                                        class="form-label textSecondary fw-semibold">
+                                        Estado del stock
+                                    </label>
+
+                                    <select id="estadoInventarioReporte"
+                                        class="form-select textSecondary fw-semibold">
+                                        <option value="">Todos</option>
+                                        <option value="BAJO">Stock bajo</option>
+                                        <option value="NORMAL">Stock normal</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12 d-flex justify-content-end gap-2">
+
+                                    <button type="button"
+                                        id="btnLimpiarInventarioReporte"
+                                        class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                        <i class="bi bi-eraser"></i> Limpiar
+                                    </button>
+
+                                    <button type="button"
+                                        id="btnBuscarInventarioReporte"
+                                        class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                        <i class="bi bi-search"></i> Consultar
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- INDICADORES -->
+
+                        <div class="row text-center g-3 mb-4">
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Elementos registrados
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="cantidadInventarioReporte">
+                                    0
+                                </h4>
+                            </div>
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Elementos con stock bajo
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="bajoStockInventarioReporte">
+                                    0
+                                </h4>
+                            </div>
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Valor del inventario
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="valorInventarioReporte">
+                                    $0
+                                </h4>
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- TABLA -->
+
+                        <h5 class="textMain fw-semibold">
+                            Existencias del inventario
+                        </h5>
+
+                        <div class="table-responsive">
+
+                            <table class="table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Tipo</th>
+                                        <th>Zona</th>
+                                        <th>Existencia</th>
+                                        <th>Stock mínimo</th>
+                                        <th>Costo unitario</th>
+                                        <th>Valor</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tablaInventarioReporte">
+                                    <tr>
+                                        <td colspan="8" class="text-center">
+                                            Cargando información...
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ==========================================
+                         4. ECONOMÍA
+                    =========================================== -->
+
+                    <div class="tab-pane fade"
+                        id="economiaReporte-pane"
+                        role="tabpanel"
+                        aria-labelledby="economiaReporte-tab"
+                        tabindex="0">
+
+                        <div class="row align-items-center">
+
+                            <div class="col">
+                                <h5 class="textMain fw-semibold">
+                                    Reporte económico
+                                </h5>
+
+                                <p class="textSecondary">
+                                    Consulta los ingresos, gastos y movimientos económicos registrados.
+                                </p>
+                            </div>
+
+                            <div class="col-auto d-flex gap-2">
+
+                                <button type="button"
+                                    id="btnExcelEconomiaReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-file-earmark-excel"></i> Excel
+                                </button>
+
+                                <button type="button"
+                                    id="btnPdfEconomiaReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                                </button>
+
+                                <button type="button"
+                                    id="btnImprimirEconomiaReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-printer"></i>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- FILTROS -->
+
+                        <div class="card card-body mb-3">
+
+                            <div class="row g-3 align-items-end">
+
+                                <div class="col-md-4">
+                                    <label for="fechaInicioEconomiaReporte"
+                                        class="form-label textSecondary fw-semibold">
+                                        Fecha inicial
+                                    </label>
+
+                                    <input type="date"
+                                        id="fechaInicioEconomiaReporte"
+                                        class="form-control textSecondary fw-semibold">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label for="fechaFinEconomiaReporte"
+                                        class="form-label textSecondary fw-semibold">
+                                        Fecha final
+                                    </label>
+
+                                    <input type="date"
+                                        id="fechaFinEconomiaReporte"
+                                        class="form-control textSecondary fw-semibold">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label for="tipoEconomiaReporte"
+                                        class="form-label textSecondary fw-semibold">
+                                        Tipo de movimiento
+                                    </label>
+
+                                    <select id="tipoEconomiaReporte"
+                                        class="form-select textSecondary fw-semibold">
+                                        <option value="">Todos</option>
+                                        <option value="IN">Ingresos</option>
+                                        <option value="OUT">Gastos</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12 d-flex justify-content-end gap-2">
+
+                                    <button type="button"
+                                        id="btnLimpiarEconomiaReporte"
+                                        class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                        <i class="bi bi-eraser"></i> Limpiar
+                                    </button>
+
+                                    <button type="button"
+                                        id="btnBuscarEconomiaReporte"
+                                        class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                        <i class="bi bi-search"></i> Consultar
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- INDICADORES -->
+
+                        <div class="row text-center g-3 mb-4">
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Ingresos
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="ingresosEconomiaReporte">
+                                    $0
+                                </h4>
+                            </div>
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Gastos
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="gastosEconomiaReporte">
+                                    $0
+                                </h4>
+                            </div>
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Balance
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="balanceEconomiaReporte">
+                                    $0
+                                </h4>
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- GRÁFICA -->
+
+                        <h5 class="textMain fw-semibold">
+                            Ingresos y gastos por concepto
+                        </h5>
+
+                        <div id="graficaEconomiaReporte"></div>
+
+                        <hr>
+
+                        <!-- TABLA -->
+
+                        <h5 class="textMain fw-semibold">
+                            Movimientos económicos
+                        </h5>
+
+                        <div class="table-responsive">
+
+                            <table class="table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Concepto</th>
+                                        <th>Tipo</th>
+                                        <th>Descripción</th>
+                                        <th>Valor</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tablaEconomiaReporte">
+                                    <tr>
+                                        <td colspan="5" class="text-center">
+                                            Cargando información...
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ==========================================
+                         5. CAJA
+                    =========================================== -->
+
+                    <div class="tab-pane fade"
+                        id="cajaReporte-pane"
+                        role="tabpanel"
+                        aria-labelledby="cajaReporte-tab"
+                        tabindex="0">
+
+                        <div class="row align-items-center">
+
+                            <div class="col">
+                                <h5 class="textMain fw-semibold">
+                                    Reporte de caja
+                                </h5>
+
+                                <p class="textSecondary">
+                                    Consulta el historial de aperturas, cierres y movimientos de caja.
+                                </p>
+                            </div>
+
+                            <div class="col-auto d-flex gap-2">
+
+                                <button type="button"
+                                    id="btnExcelCajaReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-file-earmark-excel"></i> Excel
+                                </button>
+
+                                <button type="button"
+                                    id="btnPdfCajaReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                                </button>
+
+                                <button type="button"
+                                    id="btnImprimirCajaReporte"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-printer"></i>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- FILTROS -->
+
+                        <div class="card card-body mb-3">
+
+                            <div class="row g-3 align-items-end">
+
+                                <div class="col-md-4">
+                                    <label for="fechaInicioCajaReporte"
+                                        class="form-label textSecondary fw-semibold">
+                                        Fecha inicial
+                                    </label>
+
+                                    <input type="date"
+                                        id="fechaInicioCajaReporte"
+                                        class="form-control textSecondary fw-semibold">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label for="fechaFinCajaReporte"
+                                        class="form-label textSecondary fw-semibold">
+                                        Fecha final
+                                    </label>
+
+                                    <input type="date"
+                                        id="fechaFinCajaReporte"
+                                        class="form-control textSecondary fw-semibold">
+                                </div>
+
+                                <div class="col-md-4 d-flex gap-2">
+
+                                    <button type="button"
+                                        id="btnLimpiarCajaReporte"
+                                        class="btn btn-secondary textMain fw-semibold btnGeneric w-100">
+                                        <i class="bi bi-eraser"></i> Limpiar
+                                    </button>
+
+                                    <button type="button"
+                                        id="btnBuscarCajaReporte"
+                                        class="btn btn-secondary textMain fw-semibold btnGeneric w-100">
+                                        <i class="bi bi-search"></i> Consultar
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- INDICADORES -->
+
+                        <div class="row text-center g-3 mb-4">
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Cajas registradas
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="cantidadCajasReporte">
+                                    0
+                                </h4>
+                            </div>
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Diferencia acumulada
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="diferenciaCajaReporte">
+                                    $0
+                                </h4>
+                            </div>
+
+                            <div class="col-md-4">
+                                <h6 class="textSecondary fw-semibold">
+                                    Efectivo esperado
+                                </h6>
+
+                                <h4 class="textMain fw-semibold"
+                                    id="efectivoCajaReporte">
+                                    $0
+                                </h4>
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- HISTORIAL DE CAJAS -->
+
+                        <h5 class="textMain fw-semibold">
+                            Historial de cajas
+                        </h5>
+
+                        <div class="table-responsive">
+
+                            <table class="table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Apertura</th>
+                                        <th>Efectivo inicial</th>
+                                        <th>Efectivo esperado</th>
+                                        <th>Efectivo contado</th>
+                                        <th>Diferencia</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tablaCajasReporte">
+                                    <tr>
+                                        <td colspan="7" class="text-center">
+                                            Cargando información...
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- MOVIMIENTOS DE CAJA -->
+
+                        <h5 class="textMain fw-semibold">
+                            Movimientos de caja
+                        </h5>
+
+                        <div class="table-responsive">
+
+                            <table class="table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Tipo</th>
+                                        <th>Descripción</th>
+                                        <th>Valor</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tablaMovimientosCajaReporte">
+                                    <tr>
+                                        <td colspan="4" class="text-center">
+                                            Cargando información...
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==========================================
+         SCRIPTS
+    =========================================== -->
+
+    <script src="./javasScript/auth.js"></script>
+
+    <!-- Bootstrap -->
+    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ApexCharts -->
+    <script src="node_modules/apexcharts/dist/apexcharts.min.js"></script>
+
+    <!-- jsPDF -->
+    <script src="node_modules/jspdf/dist/jspdf.umd.min.js"></script>
+    <script src="node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.min.js"></script>
+
+    <!-- Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <!-- Reportes -->
+    <script src="./javasScript/reportes.js"></script>
+
+</body>
+
+</html>

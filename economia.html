@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Economía | La fábrica de la empanada</title>
+    <title>Economía | El Castillo Ambulante</title>
 
     <!-- Bootstrap -->
     <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
@@ -20,26 +20,13 @@
 
 <body>
 
-    <!-- ==========================================
-         SCRIPTS
-    =========================================== -->
-
+    <!-- SCRIPTS -->
     <script src="./javasScript/auth.js"></script>
-
-    <!-- Bootstrap -->
     <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- ApexCharts -->
     <script src="node_modules/apexcharts/dist/apexcharts.min.js"></script>
-
-    <!-- Economía -->
     <script src="./javasScript/economia.js"></script>
 
-
-    <!-- ================================================= -->
     <!-- NAVBAR -->
-    <!-- ================================================= -->
-
     <div class="container-fluid navbarStyles">
 
         <div class="row">
@@ -73,11 +60,7 @@
 
                 </button>
 
-
-                <!-- ================================================= -->
                 <!-- MODAL REGISTRAR MOVIMIENTO -->
-                <!-- ================================================= -->
-
                 <div class="modal fade" id="modalAddReMovEc" tabindex="-1"
                     aria-labelledby="tituloModalReMovEc" aria-hidden="true">
 
@@ -118,7 +101,6 @@
                                                     Entrada
                                                 </label>
 
-
                                                 <input type="radio" class="btn-check"
                                                     name="tipoMovimientoEconomico"
                                                     id="ReMovSalida" value="OUT"
@@ -132,7 +114,6 @@
                                             </div>
 
                                         </div>
-
 
                                         <!-- CONCEPTO -->
                                         <div class="row p-3">
@@ -154,7 +135,6 @@
                                             </div>
 
                                         </div>
-
 
                                         <!-- FECHA Y VALOR -->
                                         <div class="row p-3">
@@ -188,7 +168,6 @@
 
                                         </div>
 
-
                                         <!-- DESCRIPCIÓN -->
                                         <div class="row p-3">
 
@@ -212,7 +191,6 @@
                                     </div>
 
                                 </div>
-
 
                                 <div class="modal-footer">
 
@@ -242,40 +220,31 @@
 
     </div>
 
-
-
-    <!-- ================================================= -->
     <!-- CONTENIDO PRINCIPAL -->
-    <!-- ================================================= -->
-
     <div class="container-fluid containerP">
 
         <div class="row">
 
-
-            <!-- ================================================= -->
             <!-- MENÚ LATERAL -->
-            <!-- ================================================= -->
-
             <div class="col-sm-1 navbarStyles" id="barMenu">
 
                 <ul class="nav nav-tabs">
 
                     <li class="nav-item">
                         <a class="nav-link textMain fw-semibold" href="./dashboard.html">
-                            <i class="bi bi-boxes"></i> Resumen
+                            <i class="bi bi-boxes"></i> Dashboard
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./caja.html">
+                            <i class="bi bi-dropbox"></i> Caja
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link textMain fw-semibold" href="./pedidos.html">
-                            <i class="bi bi-box2-heart"></i> Pedidos
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link textMain fw-semibold" href="./clientes.html">
-                            <i class="bi bi-people"></i> Clientes
+                            <i class="bi bi-cart"></i> Ventas
                         </a>
                     </li>
 
@@ -286,14 +255,19 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link textMain fw-semibold" href="./cobranza.html">
-                            <i class="bi bi-cash-stack"></i> Cobranza
+                        <a class="nav-link active textMain fw-semibold" href="./economia.html">
+                            <i class="bi bi-cash-coin"></i> Economía
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./reportes.html">
+                           <i class="bi bi-file-earmark-bar-graph"></i> Reportes
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link active textMain fw-semibold" href="#">
-                            <i class="bi bi-cash-coin"></i> Economía
+                        <a class="nav-link textMain fw-semibold" href="./configuracion.html">
+                            <i class="bi bi-gear"></i> Configuración
                         </a>
                     </li>
 
@@ -301,12 +275,7 @@
 
             </div>
 
-
-
-            <!-- ================================================= -->
             <!-- CONTENIDO DE ECONOMÍA -->
-            <!-- ================================================= -->
-
             <div class="col-lg-11">
 
                 <ul class="nav nav-tabs nav-tabs-g" id="tabEconomia" role="tablist">
@@ -361,22 +330,15 @@
 
                 </ul>
 
-
-
                 <div class="tab-content p-4 border border-top-0 rounded-bottom"
                     id="tabEconomiaContent">
 
-
-                    <!-- ================================================= -->
                     <!-- PESTAÑA 1: MOVIMIENTOS -->
-                    <!-- ================================================= -->
-
                     <div class="tab-pane fade show active"
                         id="movimientosEc-tab-pane"
                         role="tabpanel"
                         aria-labelledby="movimientosEc-tab"
                         tabindex="0">
-
 
                         <!-- FILTRO DE MES -->
                         <div class="row mb-3">
@@ -408,14 +370,12 @@
 
                         </div>
 
-
                         <!-- TARJETAS RESUMEN -->
                         <div class="row">
 
                             <div class="col paddingCard">
 
-                                <div class="card fw-semibold text-center"
-                                    id="cardDashboard">
+                                <div class="card fw-semibold text-center" id="cardDashboard">
 
                                     <div class="card-header">
                                         Ingresos del mes
@@ -423,8 +383,7 @@
 
                                     <div class="card-body">
 
-                                        <h2 class="textSecondary fw-semibold"
-                                            id="totalIngresosMes">
+                                        <h2 class="textSecondary fw-semibold" id="totalIngresosMes">
                                             $0
                                         </h2>
 
@@ -434,11 +393,9 @@
 
                             </div>
 
-
                             <div class="col paddingCard">
 
-                                <div class="card fw-semibold text-center"
-                                    id="cardDashboard">
+                                <div class="card fw-semibold text-center" id="cardDashboard">
 
                                     <div class="card-header">
                                         Gastos del mes
@@ -446,8 +403,7 @@
 
                                     <div class="card-body">
 
-                                        <h2 class="textSecondary fw-semibold"
-                                            id="totalGastosMes">
+                                        <h2 class="textSecondary fw-semibold" id="totalGastosMes">
                                             $0
                                         </h2>
 
@@ -457,11 +413,9 @@
 
                             </div>
 
-
                             <div class="col paddingCard">
 
-                                <div class="card fw-semibold text-center"
-                                    id="cardDashboard">
+                                <div class="card fw-semibold text-center" id="cardDashboard">
 
                                     <div class="card-header">
                                         Balance del mes
@@ -469,8 +423,7 @@
 
                                     <div class="card-body">
 
-                                        <h2 class="textSecondary fw-semibold"
-                                            id="balanceMes">
+                                        <h2 class="textSecondary fw-semibold" id="balanceMes">
                                             $0
                                         </h2>
 
@@ -482,9 +435,7 @@
 
                         </div>
 
-
                         <hr>
-
 
                         <!-- TABLA DE MOVIMIENTOS -->
                         <div class="row">
@@ -505,9 +456,7 @@
 
                                     </thead>
 
-                                    <tbody id="tablaMovimientosEconomia">
-
-                                    </tbody>
+                                    <tbody id="tablaMovimientosEconomia"></tbody>
 
                                 </table>
 
@@ -517,18 +466,12 @@
 
                     </div>
 
-
-
-                    <!-- ================================================= -->
                     <!-- PESTAÑA 2: ESTADÍSTICAS -->
-                    <!-- ================================================= -->
-
                     <div class="tab-pane fade"
                         id="estadisticasEc-tab-pane"
                         role="tabpanel"
                         aria-labelledby="estadisticasEc-tab"
                         tabindex="0">
-
 
                         <!-- SELECTOR DE AÑO -->
                         <div class="row">
@@ -542,11 +485,9 @@
 
                                 <select id="anioEstadisticasEc"
                                     class="form-select textSecondary fw-semibold">
-
                                 </select>
 
                             </div>
-
 
                             <div class="col align-self-end">
 
@@ -562,17 +503,14 @@
 
                         </div>
 
-
                         <hr>
-
 
                         <!-- RESUMEN ANUAL -->
                         <div class="row">
 
                             <div class="col paddingCard">
 
-                                <div class="card fw-semibold text-center"
-                                    id="cardDashboard">
+                                <div class="card fw-semibold text-center" id="cardDashboard">
 
                                     <div class="card-header">
                                         Ingresos del año
@@ -580,8 +518,7 @@
 
                                     <div class="card-body">
 
-                                        <h4 class="textSecondary fw-semibold"
-                                            id="totalIngresosAnio">
+                                        <h4 class="textSecondary fw-semibold" id="totalIngresosAnio">
                                             $0
                                         </h4>
 
@@ -591,11 +528,9 @@
 
                             </div>
 
-
                             <div class="col paddingCard">
 
-                                <div class="card fw-semibold text-center"
-                                    id="cardDashboard">
+                                <div class="card fw-semibold text-center" id="cardDashboard">
 
                                     <div class="card-header">
                                         Gastos del año
@@ -603,8 +538,7 @@
 
                                     <div class="card-body">
 
-                                        <h4 class="textSecondary fw-semibold"
-                                            id="totalGastosAnio">
+                                        <h4 class="textSecondary fw-semibold" id="totalGastosAnio">
                                             $0
                                         </h4>
 
@@ -614,11 +548,9 @@
 
                             </div>
 
-
                             <div class="col paddingCard">
 
-                                <div class="card fw-semibold text-center"
-                                    id="cardDashboard">
+                                <div class="card fw-semibold text-center" id="cardDashboard">
 
                                     <div class="card-header">
                                         Balance del año
@@ -626,8 +558,7 @@
 
                                     <div class="card-body">
 
-                                        <h4 class="textSecondary fw-semibold"
-                                            id="balanceAnio">
+                                        <h4 class="textSecondary fw-semibold" id="balanceAnio">
                                             $0
                                         </h4>
 
@@ -639,9 +570,7 @@
 
                         </div>
 
-
                         <hr>
-
 
                         <!-- TABLA DE ESTADÍSTICAS -->
                         <div class="row">
@@ -653,16 +582,15 @@
                                     <thead>
 
                                         <tr>
-                                            <th>Concepto</th>
-                                            <th>Tipo</th>
-                                            <th>Total del año</th>
+                                            <th>Mes</th>
+                                            <th>Ingresos</th>
+                                            <th>Gastos</th>
+                                            <th>Balance</th>
                                         </tr>
 
                                     </thead>
 
-                                    <tbody id="tablaEstadisticasEc">
-
-                                    </tbody>
+                                    <tbody id="tablaEstadisticasEc"></tbody>
 
                                 </table>
 
@@ -670,9 +598,7 @@
 
                         </div>
 
-
                         <hr>
-
 
                         <!-- GRÁFICA -->
                         <div class="row">
@@ -687,18 +613,12 @@
 
                     </div>
 
-
-
-                    <!-- ================================================= -->
                     <!-- PESTAÑA 3: REGISTRO DE CONCEPTOS -->
-                    <!-- ================================================= -->
-
                     <div class="tab-pane fade"
                         id="regConcepto-tab-pane"
                         role="tabpanel"
                         aria-labelledby="regConcepto-tab"
                         tabindex="0">
-
 
                         <!-- BUSCADOR Y BOTÓN AGREGAR -->
                         <div class="row">
@@ -716,7 +636,6 @@
 
                             </div>
 
-
                             <div class="col-lg-10">
 
                                 <input type="search"
@@ -728,9 +647,7 @@
 
                         </div>
 
-
                         <hr>
-
 
                         <!-- TABLA DE CONCEPTOS -->
                         <div class="row p-2">
@@ -743,36 +660,17 @@
 
                                         <tr>
 
-                                            <th scope="col">
-                                                Nombre del concepto
-                                            </th>
-
-                                            <th scope="col">
-                                                Tipo
-                                            </th>
-
-                                            <th scope="col">
-                                                Descripción
-                                            </th>
-
-                                            <th scope="col">
-                                                Estado
-                                            </th>
-
-                                            <th scope="col">
-                                                <i class="bi bi-gear"></i>
-                                            </th>
+                                            <th scope="col">Nombre del concepto</th>
+                                            <th scope="col">Tipo</th>
+                                            <th scope="col">Descripción</th>
+                                            <th scope="col">Estado</th>
+                                            <th scope="col"><i class="bi bi-gear"></i></th>
 
                                         </tr>
 
                                     </thead>
 
-
-                                    <tbody id="tablaConceptos">
-
-                                        <!-- Datos generados desde JavaScript -->
-
-                                    </tbody>
+                                    <tbody id="tablaConceptos"></tbody>
 
                                 </table>
 
@@ -780,12 +678,7 @@
 
                         </div>
 
-
-
-                        <!-- ================================================= -->
                         <!-- MODAL AGREGAR CONCEPTO -->
-                        <!-- ================================================= -->
-
                         <div class="modal fade"
                             id="modalAddConcepto"
                             tabindex="-1"
@@ -800,24 +693,19 @@
 
                                         <div class="modal-header">
 
-                                            <h1 class="modal-title fs-5"
-                                                id="tituloAddConcepto">
+                                            <h1 class="modal-title fs-5" id="tituloAddConcepto">
                                                 Nuevo concepto
                                             </h1>
 
-                                            <button type="button"
-                                                class="btn-close"
-                                                data-bs-dismiss="modal"
-                                                aria-label="Close">
+                                            <button type="button" class="btn-close"
+                                                data-bs-dismiss="modal" aria-label="Close">
                                             </button>
 
                                         </div>
 
-
                                         <div class="modal-body">
 
                                             <div class="row p-2">
-
 
                                                 <div class="col-12 mb-3">
 
@@ -834,7 +722,6 @@
 
                                                 </div>
 
-
                                                 <div class="col-12 mb-3">
 
                                                     <label for="tipoNuevoConcepto"
@@ -846,22 +733,13 @@
                                                         class="form-select textSecondary fw-semibold"
                                                         required>
 
-                                                        <option value="">
-                                                            Seleccionar
-                                                        </option>
-
-                                                        <option value="IN">
-                                                            Ingreso
-                                                        </option>
-
-                                                        <option value="OUT">
-                                                            Egreso
-                                                        </option>
+                                                        <option value="">Seleccionar</option>
+                                                        <option value="IN">Ingreso</option>
+                                                        <option value="OUT">Egreso</option>
 
                                                     </select>
 
                                                 </div>
-
 
                                                 <div class="col-12">
 
@@ -887,7 +765,6 @@
 
                                         </div>
 
-
                                         <div class="modal-footer">
 
                                             <button class="btn btn-success textMain fw-semibold"
@@ -896,8 +773,7 @@
                                             </button>
 
                                             <button class="btn btn-outline-dark fw-semibold"
-                                                type="button"
-                                                data-bs-dismiss="modal">
+                                                type="button" data-bs-dismiss="modal">
                                                 Cancelar
                                             </button>
 
@@ -911,12 +787,7 @@
 
                         </div>
 
-
-
-                        <!-- ================================================= -->
                         <!-- MODAL ACTUALIZAR CONCEPTO -->
-                        <!-- ================================================= -->
-
                         <div class="modal fade"
                             id="modalEditConcepto"
                             tabindex="-1"
@@ -929,30 +800,23 @@
 
                                     <form id="formEditConcepto">
 
-
                                         <div class="modal-header">
 
-                                            <h1 class="modal-title fs-5"
-                                                id="tituloEditConcepto">
+                                            <h1 class="modal-title fs-5" id="tituloEditConcepto">
                                                 Actualizar concepto
                                             </h1>
 
-                                            <button type="button"
-                                                class="btn-close"
-                                                data-bs-dismiss="modal"
-                                                aria-label="Close">
+                                            <button type="button" class="btn-close"
+                                                data-bs-dismiss="modal" aria-label="Close">
                                             </button>
 
                                         </div>
-
 
                                         <div class="modal-body">
 
                                             <input type="hidden" id="idEditConcepto">
 
-
                                             <div class="row p-2">
-
 
                                                 <div class="col-12 mb-3">
 
@@ -969,7 +833,6 @@
 
                                                 </div>
 
-
                                                 <div class="col-12 mb-3">
 
                                                     <label for="tipoEditConcepto"
@@ -981,18 +844,12 @@
                                                         class="form-select textSecondary fw-semibold"
                                                         required>
 
-                                                        <option value="IN">
-                                                            Ingreso
-                                                        </option>
-
-                                                        <option value="OUT">
-                                                            Egreso
-                                                        </option>
+                                                        <option value="IN">Ingreso</option>
+                                                        <option value="OUT">Egreso</option>
 
                                                     </select>
 
                                                 </div>
-
 
                                                 <div class="col-12 mb-3">
 
@@ -1005,18 +862,12 @@
                                                         class="form-select textSecondary fw-semibold"
                                                         required>
 
-                                                        <option value="AC">
-                                                            Activo
-                                                        </option>
-
-                                                        <option value="IN">
-                                                            Inactivo
-                                                        </option>
+                                                        <option value="AC">Activo</option>
+                                                        <option value="IN">Inactivo</option>
 
                                                     </select>
 
                                                 </div>
-
 
                                                 <div class="col-12">
 
@@ -1042,7 +893,6 @@
 
                                         </div>
 
-
                                         <div class="modal-footer">
 
                                             <button class="btn btn-success textMain fw-semibold"
@@ -1051,8 +901,7 @@
                                             </button>
 
                                             <button class="btn btn-outline-dark fw-semibold"
-                                                type="button"
-                                                data-bs-dismiss="modal">
+                                                type="button" data-bs-dismiss="modal">
                                                 Cancelar
                                             </button>
 

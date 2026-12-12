@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -5,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Inventario | La fábrica de la empanada</title>
+    <title>Inventario | El Castillo Ambulante</title>
 
     <!-- Bootstrap -->
     <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
@@ -18,6 +19,1391 @@
 </head>
 
 <body>
+
+    <!-- ==========================================
+         NAVEGACIÓN SUPERIOR
+    =========================================== -->
+
+    <div class="container-fluid navbarStyles">
+        <div class="row">
+
+            <div class="col">
+                <a href="#" class="navbar-brand textMain fw-semibold">
+                    <img src="./img/logo.png" alt="logo" width="60" height="60"
+                        class="d-inline-block align-text-center">
+                    Inventario
+                </a>
+            </div>
+
+            <div class="col d-flex justify-content-end align-items-center">
+                <button class="btn btn-secondary textMain fw-semibold"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#barMenu"
+                    aria-expanded="false"
+                    aria-controls="barMenu"
+                    id="btnGeneric">
+                    <i class="bi bi-list"></i> Menú
+                </button>
+            </div>
+
+            <div class="col d-flex justify-content-end align-items-center navbarStyles">
+                <button class="btn btn-secondary textMain fw-semibold btnGeneric"
+                    type="button"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalMovimiento"
+                    id="btnGeneric">
+                    <i class="bi bi-plus-square"></i> Registrar movimiento
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==========================================
+         CONTENIDO PRINCIPAL
+    =========================================== -->
+
+    <div class="container-fluid containerP">
+        <div class="row">
+
+            <!-- ==========================================
+                 MENÚ LATERAL
+            =========================================== -->
+
+            <div class="col-sm-1 navbarStyles" id="barMenu">
+
+                <ul class="nav nav-tabs">
+
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./dashboard.html">
+                            <i class="bi bi-boxes"></i> Resumen
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold"
+                            href="./caja.html">
+
+                            <i class="bi bi-dropbox"></i> Caja
+
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./pedidos.html">
+                           <i class="bi bi-cart"></i> Ventas
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active textMain fw-semibold" href="#">
+                            <i class="bi bi-basket2-fill"></i> Inventario
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./economia.html">
+                            <i class="bi bi-cash-coin"></i> Economía
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./reportes.html">
+                            <i class="bi bi-file-earmark-bar-graph"></i> Reportes
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link textMain fw-semibold" href="./configuracion.html">
+                            <i class="bi bi-gear"></i> Configuración
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+
+            <!-- ==========================================
+                 MÓDULO DE INVENTARIO
+            =========================================== -->
+
+            <div class="col-lg-11">
+
+                <!-- PESTAÑAS PRINCIPALES -->
+
+                <ul class="nav nav-tabs nav-tabs-g"
+                    id="tabInventario"
+                    role="tablist">
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g active"
+                            id="productos-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#productos-pane"
+                            type="button"
+                            role="tab"
+                            aria-controls="productos-pane"
+                            aria-selected="true">
+                            Productos
+                        </button>
+                    </li>
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g"
+                            id="insumos-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#insumos-pane"
+                            type="button"
+                            role="tab"
+                            aria-controls="insumos-pane"
+                            aria-selected="false">
+                            Insumos
+                        </button>
+                    </li>
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g"
+                            id="movimientos-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#movimientos-pane"
+                            type="button"
+                            role="tab"
+                            aria-controls="movimientos-pane"
+                            aria-selected="false">
+                            Movimientos
+                        </button>
+                    </li>
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link nav-link-g"
+                            id="inventarioMensual-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#inventarioMensual-pane"
+                            type="button"
+                            role="tab"
+                            aria-controls="inventarioMensual-pane"
+                            aria-selected="false">
+                            Inventario mensual
+                        </button>
+                    </li>
+
+                </ul>
+
+                <div class="tab-content p-4 border border-top-0 rounded-bottom"
+                    id="tabInventarioContent">
+
+                    <!-- ==========================================
+                         1. PRODUCTOS PARA LA VENTA
+                    =========================================== -->
+
+                    <div class="tab-pane fade show active"
+                        id="productos-pane"
+                        role="tabpanel"
+                        aria-labelledby="productos-tab"
+                        tabindex="0">
+
+                        <div class="row align-items-center">
+
+                            <div class="col">
+                                <h5 class="textMain fw-semibold">
+                                    Productos para la venta
+                                </h5>
+                                <p class="textSecondary">
+                                    Referencias disponibles en la tienda.
+                                </p>
+                            </div>
+
+                            <div class="col-auto">
+                                <button class="btn btn-secondary textMain fw-semibold btnGeneric w-100"
+                                    type="button"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalProducto"
+                                    id="btnNuevoProducto">
+                                    <i class="bi bi-plus-square"></i>
+                                    Agregar producto
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- BUSCADOR Y FILTROS DE PRODUCTOS -->
+                        <div class="card card-body mb-3">
+                            <div class="row g-3 align-items-end">
+                                <div class="col-lg-4 col-md-6">
+                                    <label for="buscarProductos" class="form-label textSecondary fw-semibold">
+                                        Buscar producto
+                                    </label>
+                                    <input type="search"
+                                        id="buscarProductos"
+                                        class="form-control textSecondary fw-semibold"
+                                        placeholder="Escribe el nombre del producto..."
+                                        autocomplete="off">
+                                </div>
+
+                                <div class="col-lg-3 col-md-6">
+                                    <label for="filtroZonaProductos" class="form-label textSecondary fw-semibold">
+                                        Zona
+                                    </label>
+                                    <select id="filtroZonaProductos"
+                                        class="form-select textSecondary fw-semibold">
+                                        <option value="">Todas las zonas</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-lg-2 col-md-6">
+                                    <label for="filtroNivelProductos" class="form-label textSecondary fw-semibold">
+                                        Nivel de inventario
+                                    </label>
+                                    <select id="filtroNivelProductos"
+                                        class="form-select textSecondary fw-semibold">
+                                        <option value="">Todos</option>
+                                        <option value="BAJO">Bajo</option>
+                                        <option value="MEDIO">Medio</option>
+                                        <option value="ALTO">Alto</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-lg-2 col-md-6">
+                                    <label for="filtroEstadoProductos" class="form-label textSecondary fw-semibold">
+                                        Estado
+                                    </label>
+                                    <select id="filtroEstadoProductos"
+                                        class="form-select textSecondary fw-semibold">
+                                        <option value="">Todos</option>
+                                        <option value="AC">Activos</option>
+                                        <option value="IN">Inactivos</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-lg-1 col-md-6">
+                                    <button type="button"
+                                        id="btnLimpiarBusquedaProductos"
+                                        class="btn btn-secondary textMain fw-semibold btnGeneric w-100"
+                                        title="Limpiar búsqueda y filtros"
+                                        aria-label="Limpiar búsqueda y filtros de productos">
+                                        <i class="bi bi-eraser"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <small id="contadorProductosBusqueda" class="textSecondary mt-2">
+                                Consulta productos por nombre, zona o nivel.
+                            </small>
+                        </div>
+
+                        <div class="table-responsive">
+
+                            <table class="table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Zona</th>
+                                        <th>Unidad</th>
+                                        <th>Precio de venta</th>
+                                        <th>Costo promedio</th>
+                                        <th>Existencia</th>
+                                        <th>Stock mínimo</th>
+                                        <th>Nivel</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tablaProductos">
+                                    <tr>
+                                        <td colspan="10" class="text-center">
+                                            Cargando productos...
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ==========================================
+                         2. INSUMOS
+                    =========================================== -->
+
+                    <div class="tab-pane fade"
+                        id="insumos-pane"
+                        role="tabpanel"
+                        aria-labelledby="insumos-tab"
+                        tabindex="0">
+
+                        <div class="row align-items-center">
+
+                            <div class="col">
+                                <h5 class="textMain fw-semibold">
+                                    Insumos
+                                </h5>
+                                <p class="textSecondary">
+                                    Materiales y recursos utilizados internamente.
+                                </p>
+                            </div>
+
+                            <div class="col-auto">
+                                <button class="btn btn-secondary textMain fw-semibold btnGeneric w-100"
+                                    type="button"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalInsumo"
+                                    id="btnNuevoInsumo">
+                                    <i class="bi bi-plus-square"></i>
+                                    Agregar insumo
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- BUSCADOR Y FILTROS DE INSUMOS -->
+                        <div class="card card-body mb-3">
+                            <div class="row g-3 align-items-end">
+                                <div class="col-lg-5 col-md-6">
+                                    <label for="buscarInsumos" class="form-label textSecondary fw-semibold">
+                                        Buscar insumo
+                                    </label>
+                                    <input type="search"
+                                        id="buscarInsumos"
+                                        class="form-control textSecondary fw-semibold"
+                                        placeholder="Escribe el nombre del insumo..."
+                                        autocomplete="off">
+                                </div>
+
+                                <div class="col-lg-3 col-md-6">
+                                    <label for="filtroNivelInsumos" class="form-label textSecondary fw-semibold">
+                                        Nivel de inventario
+                                    </label>
+                                    <select id="filtroNivelInsumos"
+                                        class="form-select textSecondary fw-semibold">
+                                        <option value="">Todos los niveles</option>
+                                        <option value="BAJO">Bajo</option>
+                                        <option value="MEDIO">Medio</option>
+                                        <option value="ALTO">Alto</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-lg-3 col-md-6">
+                                    <label for="filtroEstadoInsumos" class="form-label textSecondary fw-semibold">
+                                        Estado
+                                    </label>
+                                    <select id="filtroEstadoInsumos"
+                                        class="form-select textSecondary fw-semibold">
+                                        <option value="">Todos</option>
+                                        <option value="AC">Activos</option>
+                                        <option value="IN">Inactivos</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-lg-1 col-md-6">
+                                    <button type="button"
+                                        id="btnLimpiarBusquedaInsumos"
+                                        class="btn btn-outline-secondary w-100"
+                                        title="Limpiar búsqueda y filtros"
+                                        aria-label="Limpiar búsqueda y filtros de insumos">
+                                        <i class="bi bi-eraser"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <small id="contadorInsumosBusqueda" class="textSecondary mt-2">
+                                Consulta insumos por nombre o nivel.
+                            </small>
+                        </div>
+
+                        <div class="table-responsive">
+
+                            <table class="table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Insumo</th>
+                                        <th>Unidad</th>
+                                        <th>Costo promedio</th>
+                                        <th>Existencia</th>
+                                        <th>Stock mínimo</th>
+                                        <th>Nivel</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tablaInsumos">
+                                    <tr>
+                                        <td colspan="8" class="text-center">
+                                            Cargando insumos...
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ==========================================
+                         3. MOVIMIENTOS
+                    =========================================== -->
+
+                    <div class="tab-pane fade"
+                        id="movimientos-pane"
+                        role="tabpanel"
+                        aria-labelledby="movimientos-tab"
+                        tabindex="0">
+
+                        <div class="row align-items-center">
+
+                            <div class="col">
+                                <h5 class="textMain fw-semibold">
+                                    Movimientos de inventario
+                                </h5>
+                            </div>
+
+                            <div class="col-auto">
+                                <button class="btn btn-secondary textMain fw-semibold btnGeneric w-100"
+                                    type="button"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalMovimiento">
+                                    <i class="bi bi-plus-square"></i>
+                                    Registrar movimiento
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- FILTROS -->
+
+                        <div class="row align-items-center g-3">
+
+                            <div class="col-md-3">
+                                <label for="filtroFecha" class="form-label textSecondary fw-semibold">
+                                    Fecha
+                                </label>
+
+                                <input type="date"
+                                    id="filtroFecha"
+                                    class="form-control textSecondary fw-semibold">
+                            </div>
+
+                            <div class="col-md-3">
+                                <label for="filtroProducto" class="form-label textSecondary fw-semibold">
+                                    Buscar elemento
+                                </label>
+
+                                <input type="text"
+                                    id="filtroProducto"
+                                    class="form-control textSecondary fw-semibold"
+                                    placeholder="Buscar producto o insumo...">
+                            </div>
+
+                            <div class="col-md-2">
+                                <label for="filtroTipoInventario" class="form-label textSecondary fw-semibold">
+                                    Inventario
+                                </label>
+
+                                <select id="filtroTipoInventario"
+                                    class="form-select textSecondary fw-semibold">
+
+                                    <option value="">Todos</option>
+                                    <option value="PRODUCTO">Productos</option>
+                                    <option value="INSUMO">Insumos</option>
+
+                                </select>
+                            </div>
+
+                            <div class="col-md-2">
+                                <label for="filtroTipoMovimiento" class="form-label textSecondary fw-semibold">
+                                    Movimiento
+                                </label>
+
+                                <select id="filtroTipoMovimiento"
+                                    class="form-select textSecondary fw-semibold">
+
+                                    <option value="">Todos</option>
+                                    <option value="ENT">Entradas</option>
+                                    <option value="SAL">Salidas</option>
+
+                                </select>
+                            </div>
+
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="button"
+                                    id="btnBorrarFiltros"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric w-100">
+                                    <i class="bi bi-x-circle"></i>
+                                    Limpiar
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <div class="table-responsive">
+
+                            <table class="table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Inventario</th>
+                                        <th>Elemento</th>
+                                        <th>Movimiento</th>
+                                        <th>Origen</th>
+                                        <th>Cantidad</th>
+                                        <th>Costo unitario</th>
+                                        <th>Costo total</th>
+                                        <th>Observación</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tablaMovimientos">
+                                    <tr>
+                                        <td colspan="9" class="text-center">
+                                            Cargando movimientos...
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ==========================================
+                         4. INVENTARIO MENSUAL
+                    =========================================== -->
+
+                    <div class="tab-pane fade"
+                        id="inventarioMensual-pane"
+                        role="tabpanel"
+                        aria-labelledby="inventarioMensual-tab"
+                        tabindex="0">
+
+                        <div class="row align-items-end">
+
+                            <div class="col-md-4">
+
+                                <label for="mesInventario"
+                                    class="form-label textSecondary fw-semibold">
+                                    Periodo del inventario
+                                </label>
+
+                                <select id="mesInventario"
+                                    class="form-select textSecondary fw-semibold">
+
+                                    <option value="">
+                                        Seleccionar mes
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-md-3">
+
+                                <button type="button"
+                                    id="btnDescargarInventario"
+                                    class="btn btn-secondary textMain fw-semibold btnGeneric">
+                                    <i class="bi bi-arrow-down-square-fill"></i>
+                                    Descargar PDF
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- INVENTARIO DE PRODUCTOS -->
+
+                        <h5 class="textMain fw-semibold">
+                            Productos para la venta
+                        </h5>
+
+                        <p class="textSecondary">
+                            Existencias valorizadas y organizadas por zona.
+                        </p>
+
+                        <div class="table-responsive">
+
+                            <table class="table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Zona</th>
+                                        <th>Producto</th>
+                                        <th>Cantidad</th>
+                                        <th>Costo unitario</th>
+                                        <th>Valor total</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tablaInventarioMensualProductos">
+                                    <tr>
+                                        <td colspan="5" class="text-center">
+                                            Selecciona un periodo.
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="4">
+                                            <h6 class="textSecondary fw-semibold">
+                                                Total productos
+                                            </h6>
+                                        </td>
+
+                                        <td>
+                                            <h6 class="textSecondary fw-semibold"
+                                                id="totalProductosMensual">
+                                                $0
+                                            </h6>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+
+                            </table>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- INVENTARIO DE INSUMOS -->
+
+                        <h5 class="textMain fw-semibold">
+                            Insumos
+                        </h5>
+
+                        <p class="textSecondary">
+                            Existencias de materiales y recursos internos.
+                        </p>
+
+                        <div class="table-responsive">
+
+                            <table class="table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Insumo</th>
+                                        <th>Cantidad</th>
+                                        <th>Costo unitario</th>
+                                        <th>Valor total</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tablaInventarioMensualInsumos">
+                                    <tr>
+                                        <td colspan="4" class="text-center">
+                                            Selecciona un periodo.
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="3">
+                                            <h6 class="textSecondary fw-semibold">
+                                                Total insumos
+                                            </h6>
+                                        </td>
+
+                                        <td>
+                                            <h6 class="textSecondary fw-semibold"
+                                                id="totalInsumosMensual">
+                                                $0
+                                            </h6>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+
+                            </table>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- TOTAL GENERAL -->
+
+                        <div class="row justify-content-end">
+
+                            <div class="col-md-4 text-end">
+
+                                <h5 class="textMain fw-semibold">
+                                    Valor total del inventario
+                                </h5>
+
+                                <h4 class="textSecondary fw-semibold"
+                                    id="totalInventarioMensual">
+                                    $0
+                                </h4>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: REGISTRAR PRODUCTO
+    =========================================== -->
+
+    <div class="modal fade"
+        id="modalProducto"
+        tabindex="-1"
+        aria-labelledby="tituloModalProducto"
+        aria-hidden="true">
+
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h1 class="modal-title fs-5" id="tituloModalProducto">
+                        Nuevo producto
+                    </h1>
+
+                    <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <form id="formNuevoProducto">
+
+                        <input type="hidden" id="idProducto">
+
+                        <div class="row p-2">
+
+                            <div class="col-md-6">
+
+                                <label for="nombreProducto"
+                                    class="form-label textSecondary fw-semibold">
+                                    Nombre del producto
+                                </label>
+
+                                <input type="text"
+                                    id="nombreProducto"
+                                    class="form-control textSecondary fw-semibold"
+                                    maxlength="120"
+                                    required>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="zonaProducto"
+                                    class="form-label textSecondary fw-semibold">
+                                    Zona
+                                </label>
+
+                                <select id="zonaProducto"
+                                    class="form-select textSecondary fw-semibold"
+                                    required>
+
+                                    <option value="">
+                                        Seleccionar zona
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <div class="row p-2">
+
+                            <div class="col-md-6">
+
+                                <label for="descripcionProducto"
+                                    class="form-label textSecondary fw-semibold">
+                                    Descripción
+                                </label>
+
+                                <textarea id="descripcionProducto"
+                                    class="form-control textSecondary fw-semibold"
+                                    maxlength="250"
+                                    rows="2">
+                                </textarea>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="unidadProducto"
+                                    class="form-label textSecondary fw-semibold">
+                                    Unidad de medida
+                                </label>
+
+                                <select id="unidadProducto"
+                                    class="form-select textSecondary fw-semibold"
+                                    required>
+
+                                    <option value="">
+                                        Seleccionar unidad
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <div class="row p-2">
+
+                            <div class="col-md-6">
+
+                                <label for="costoProducto"
+                                    class="form-label textSecondary fw-semibold">
+                                    Costo promedio de compra
+                                </label>
+
+                                <input type="number"
+                                    id="costoProducto"
+                                    class="form-control textSecondary fw-semibold"
+                                    min="0"
+                                    step="0.01"
+                                    required>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="precioVentaProducto"
+                                    class="form-label textSecondary fw-semibold">
+                                    Precio de venta
+                                </label>
+
+                                <input type="number"
+                                    id="precioVentaProducto"
+                                    class="form-control textSecondary fw-semibold"
+                                    min="0"
+                                    step="0.01"
+                                    required>
+
+                            </div>
+
+                        </div>
+
+                        <div class="row p-2">
+
+                            <div class="col-md-6">
+
+                                <label for="existenciaInicialProducto"
+                                    class="form-label textSecondary fw-semibold">
+                                    Existencia inicial
+                                </label>
+
+                                <input type="number"
+                                    id="existenciaInicialProducto"
+                                    class="form-control textSecondary fw-semibold"
+                                    min="0"
+                                    step="0.001"
+                                    value="0"
+                                    required>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="stockMinimoProducto"
+                                    class="form-label textSecondary fw-semibold">
+                                    Stock mínimo
+                                </label>
+
+                                <input type="number"
+                                    id="stockMinimoProducto"
+                                    class="form-control textSecondary fw-semibold"
+                                    min="0"
+                                    step="0.001"
+                                    required>
+
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button class="btn btn-success textMain fw-semibold btnGeneric"
+                                type="submit"
+                                id="btnGuardarProducto">
+                                Guardar producto
+                            </button>
+
+                            <button class="btn btn-outline-dark fw-semibold"
+                                type="button"
+                                data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         MODAL: REGISTRAR INSUMO
+    =========================================== -->
+
+    <div class="modal fade"
+        id="modalInsumo"
+        tabindex="-1"
+        aria-labelledby="tituloModalInsumo"
+        aria-hidden="true">
+
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h1 class="modal-title fs-5" id="tituloModalInsumo">
+                        Nuevo insumo
+                    </h1>
+
+                    <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <form id="formNuevoInsumo">
+
+                        <input type="hidden" id="idInsumo">
+
+                        <div class="row p-2">
+
+                            <div class="col-md-6">
+
+                                <label for="nombreInsumo"
+                                    class="form-label textSecondary fw-semibold">
+                                    Nombre del insumo
+                                </label>
+
+                                <input type="text"
+                                    id="nombreInsumo"
+                                    class="form-control textSecondary fw-semibold"
+                                    maxlength="120"
+                                    required>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="unidadInsumo"
+                                    class="form-label textSecondary fw-semibold">
+                                    Unidad de medida
+                                </label>
+
+                                <select id="unidadInsumo"
+                                    class="form-select textSecondary fw-semibold"
+                                    required>
+
+                                    <option value="">
+                                        Seleccionar unidad
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <div class="row p-2">
+
+                            <div class="col-md-6">
+
+                                <label for="descripcionInsumo"
+                                    class="form-label textSecondary fw-semibold">
+                                    Descripción
+                                </label>
+
+                                <textarea id="descripcionInsumo"
+                                    class="form-control textSecondary fw-semibold"
+                                    maxlength="250"
+                                    rows="2">
+                                </textarea>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="costoInsumo"
+                                    class="form-label textSecondary fw-semibold">
+                                    Costo promedio de compra
+                                </label>
+
+                                <input type="number"
+                                    id="costoInsumo"
+                                    class="form-control textSecondary fw-semibold"
+                                    min="0"
+                                    step="0.01"
+                                    required>
+
+                            </div>
+
+                        </div>
+
+                        <div class="row p-2">
+
+                            <div class="col-md-6">
+
+                                <label for="existenciaInicialInsumo"
+                                    class="form-label textSecondary fw-semibold">
+                                    Existencia inicial
+                                </label>
+
+                                <input type="number"
+                                    id="existenciaInicialInsumo"
+                                    class="form-control textSecondary fw-semibold"
+                                    min="0"
+                                    step="0.001"
+                                    value="0"
+                                    required>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="stockMinimoInsumo"
+                                    class="form-label textSecondary fw-semibold">
+                                    Stock mínimo
+                                </label>
+
+                                <input type="number"
+                                    id="stockMinimoInsumo"
+                                    class="form-control textSecondary fw-semibold"
+                                    min="0"
+                                    step="0.001"
+                                    required>
+
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button class="btn btn-success textMain fw-semibold btnGeneric"
+                                type="submit"
+                                id="btnGuardarInsumo">
+                                Guardar insumo
+                            </button>
+
+                            <button class="btn btn-outline-dark fw-semibold"
+                                type="button"
+                                data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         MODAL: REGISTRAR MOVIMIENTO
+    =========================================== -->
+
+    <div class="modal fade"
+        id="modalMovimiento"
+        tabindex="-1"
+        aria-labelledby="tituloModalMovimiento"
+        aria-hidden="true">
+
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h1 class="modal-title fs-5" id="tituloModalMovimiento">
+                        Registrar movimiento
+                    </h1>
+
+                    <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <form id="formNuevoMovimiento">
+
+                        <!-- TIPO DE MOVIMIENTO -->
+
+                        <div class="row p-3">
+
+                            <div class="col text-center">
+
+                                <input type="radio"
+                                    class="btn-check"
+                                    name="tipoMovimiento"
+                                    id="movimientoEntrada"
+                                    value="entrada"
+                                    autocomplete="off"
+                                    checked>
+
+                                <label for="movimientoEntrada"
+                                    class="btn btn-outline-warning textSecondary fw-semibold">
+                                    Entrada
+                                </label>
+
+                                <input type="radio"
+                                    class="btn-check"
+                                    name="tipoMovimiento"
+                                    id="movimientoSalida"
+                                    value="salida"
+                                    autocomplete="off">
+
+                                <label for="movimientoSalida"
+                                    class="btn btn-outline-danger textSecondary fw-semibold">
+                                    Salida
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                        <!-- TIPO DE INVENTARIO -->
+
+                        <div class="row p-2">
+
+                            <div class="col-md-6">
+
+                                <label for="tipoInventarioMovimiento"
+                                    class="form-label textSecondary fw-semibold">
+                                    Tipo de inventario
+                                </label>
+
+                                <select id="tipoInventarioMovimiento"
+                                    class="form-select textSecondary fw-semibold"
+                                    required>
+
+                                    <option value="">
+                                        Seleccionar inventario
+                                    </option>
+
+                                    <option value="PRODUCTO">
+                                        Productos para la venta
+                                    </option>
+
+                                    <option value="INSUMO">
+                                        Insumos
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="origenMovimiento"
+                                    class="form-label textSecondary fw-semibold">
+                                    Origen del movimiento
+                                </label>
+
+                                <select id="origenMovimiento"
+                                    class="form-select textSecondary fw-semibold"
+                                    required>
+
+                                    <option value="">
+                                        Seleccionar origen
+                                    </option>
+
+                                    <option value="PURCHASE">
+                                        Compra
+                                    </option>
+
+                                    <option value="MANUAL">
+                                        Movimiento manual
+                                    </option>
+
+                                    <option value="ADJUST">
+                                        Ajuste de inventario
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ELEMENTO -->
+
+                        <div class="row p-2">
+
+                            <div class="col">
+
+                                <label for="elementoMovimiento"
+                                    class="form-label textSecondary fw-semibold">
+                                    Producto o insumo
+                                </label>
+
+                                <select id="elementoMovimiento"
+                                    class="form-select textSecondary fw-semibold"
+                                    required
+                                    disabled>
+
+                                    <option value="">
+                                        Primero selecciona el tipo de inventario
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <!-- FECHA Y CANTIDAD -->
+
+                        <div class="row p-2">
+
+                            <div class="col-md-6">
+
+                                <label for="fechaMovimiento"
+                                    class="form-label textSecondary fw-semibold">
+                                    Fecha
+                                </label>
+
+                                <input type="date"
+                                    class="form-control textSecondary fw-semibold"
+                                    id="fechaMovimiento"
+                                    required>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="cantidadMovimiento"
+                                    class="form-label textSecondary fw-semibold">
+                                    Cantidad
+                                </label>
+
+                                <input type="number"
+                                    class="form-control textSecondary fw-semibold"
+                                    id="cantidadMovimiento"
+                                    min="0.001"
+                                    step="0.001"
+                                    required>
+
+                            </div>
+
+                        </div>
+
+                        <!-- COSTO UNITARIO -->
+
+                        <div class="row p-2">
+
+                            <div class="col-md-6">
+
+                                <label for="costoMovimiento"
+                                    class="form-label textSecondary fw-semibold">
+                                    Costo unitario
+                                </label>
+
+                                <input type="number"
+                                    class="form-control textSecondary fw-semibold"
+                                    id="costoMovimiento"
+                                    min="0"
+                                    step="0.01"
+                                    value="0">
+
+                                <small class="textSecondary">
+                                    Para compras se utilizará para calcular el costo promedio.
+                                </small>
+
+                            </div>
+
+                            <div class="col-md-6 d-flex align-items-end">
+
+                                <small id="existenciaElemento"
+                                    class="textSecondary fw-semibold">
+                                    Existencia actual: ---
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <!-- OBSERVACIÓN -->
+
+                        <div class="row p-2">
+
+                            <div class="col">
+
+                                <label for="notaMovimiento"
+                                    class="form-label textSecondary fw-semibold">
+                                    Observación
+                                </label>
+
+                                <textarea id="notaMovimiento"
+                                    class="form-control textSecondary fw-semibold"
+                                    maxlength="250"
+                                    rows="2"
+                                    placeholder="Observaciones del movimiento...">
+                                </textarea>
+
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button class="btn btn-success textMain fw-semibold btnGeneric"
+                                type="submit"
+                                id="btnGuardarMovimiento">
+                                Guardar movimiento
+                            </button>
+
+                            <button class="btn btn-outline-dark fw-semibold"
+                                type="button"
+                                data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
     <!-- ==========================================
          SCRIPTS
     =========================================== -->
@@ -33,428 +1419,7 @@
 
     <!-- Inventario -->
     <script src="./javasScript/inventario.js"></script>
-    
-    <div class="container-fluid navbarStyles">
-        <div class="row">
-            <div class="col">
-                <a href="#" class="navbar-brand textMain fw-semibold">
-                    <img src="./img/logo.png" alt="logo" width="60" height="60"
-                        class="d-inline-block align-text-center">
-                    Inventario
-                </a>
-            </div>
-            <div class="col d-flex justify-content-end align-items-center">
-                <button class="btn btn-secondary textMain fw-semibold" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#barMenu" aria-expanded="false" aria-controls="barMenu" id="btnGeneric">
-                    <i class="bi bi-list"></i> Menú
-                </button>
-            </div>
-            <div class="col d-flex justify-content-end align-items-center navbarStyles">
-                <button class="btn btn-secondary textMain fw-semibold" type="button" data-bs-toggle="modal"
-                    data-bs-target="#modalAddReMov" id="btnGeneric">
-                    <i class="bi bi-plus-square"></i> Registrar movimiento
-                </button>
-                
-                <div class="modal fade" id="modalAddReMov" tabindex="-1" aria-labelledby="tituloModalMovimiento" aria-hidden="true">
-                
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                
-                            <div class="modal-header">
-                                <h1 class="modal-title fs-5" id="tituloModalMovimiento">
-                                    Registrar movimiento
-                                </h1>
-                
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                
-                            <div class="modal-body">
-                
-                                <form id="formNuevoMovimiento">
-                
-                                    <div class="form-group">
-                
-                                        <div class="row p-3">
-                                            <div class="col text-center">
-                
-                                                <input type="radio" class="btn-check" name="tipoMovimiento" id="ReMovEntrada"
-                                                    value="entrada" autocomplete="off" checked>
-                
-                                                <label for="ReMovEntrada"
-                                                    class="btn w-25 btn-outline-warning textSecondary fw-semibold">
-                                                    Entrada
-                                                </label>
-                
-                                                <input type="radio" class="btn-check" name="tipoMovimiento" id="ReMovSalida"
-                                                    value="salida" autocomplete="off">
-                
-                                                <label for="ReMovSalida" class="btn w-25 btn-outline-danger textSecondary fw-semibold">
-                                                    Salida
-                                                </label>
-                
-                                            </div>
-                                        </div>
-                
-                                        <div class="row p-3">
-                                            <div class="col">
-                
-                                                <label for="productoMovimiento" class="form-label textSecondary fw-semibold">
-                                                    Producto
-                                                </label>
-                
-                                                <select name="productoMovimiento" id="productoMovimiento"
-                                                    class="form-select textSecondary fw-semibold" required>
-                                                    <option value="">Seleccionar producto</option>
-                                                </select>
-                
-                                            </div>
-                                        </div>
-                
-                                        <div class="row p-3">
-                
-                                            <div class="col">
-                                                <label for="fechaMovimiento" class="form-label textSecondary fw-semibold">
-                                                    Fecha
-                                                </label>
-                
-                                                <input type="date" class="form-control textSecondary fw-semibold" id="fechaMovimiento"
-                                                    required>
-                                            </div>
-                
-                                            <div class="col">
-                                                <label for="cantidadMovimiento" class="form-label textSecondary fw-semibold">
-                                                    Cantidad
-                                                </label>
-                
-                                                <input type="number" class="form-control textSecondary fw-semibold"
-                                                    id="cantidadMovimiento" min="0.01" step="0.01" required>
-                                            </div>
-                
-                                        </div>
-                
-                                        <div class="row px-3 pb-2">
-                                            <div class="col">
-                                                <small id="existenciaProducto" class="textSecondary fw-semibold">
-                                                    Existencia actual: ---
-                                                </small>
-                                            </div>
-                                        </div>
-                
-                                    </div>
-                
-                                    <div class="modal-footer">
-                
-                                        <button class="btn btn-success textMain fw-semibold btnGeneric" type="submit">
-                                            Guardar movimiento
-                                        </button>
-                
-                                        <button class="btn btn-outline-dark fw-semibold" type="button" data-bs-dismiss="modal">
-                                            Cancelar
-                                        </button>
-                
-                                    </div>
-                
-                                </form>
-                
-                            </div>
-                
-                        </div>
-                    </div>
-                </div>
 
-            </div>
-        </div>
-    </div>
-    <div class="container-fluid containerP ">
-        <div class="row">
-            <div class="col-sm-1 navbarStyles" id="barMenu">
-                <ul class="nav nav-tabs">
-                    <li class="nav-item">
-                        <a class="nav-link  textMain fw-semibold" href="./dashboard.html">
-                            <i class="bi bi-boxes"></i> Resumen
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link  textMain fw-semibold" href="./pedidos.html">
-                            <i class="bi bi-box2-heart"></i> Pedidos
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link textMain fw-semibold" href="./clientes.html" aria-current="page">
-                            <i class="bi bi-people"> Clientes</i>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active textMain fw-semibold" href="#">
-                            <i class="bi bi-basket2-fill"></i> Inventario
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link textMain fw-semibold" href="./cobranza.html">
-                            <i class="bi bi-cash-stack"></i> Cobranza
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link textMain fw-semibold" href="./economia.html">
-                            <i class="bi bi-cash-coin"></i> Economia
-                        </a>
-                    </li>
-                </ul>
-            </div>
-            <div class="col-lg-11">
-                <ul class="nav nav-tabs nav-tabs-g" id="tabInventario" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link nav-link-g active " id="consultar-tab" data-bs-toggle="tab"
-                            data-bs-target="#consultar-tab-pane" type="button" role="tab"
-                            aria-controls="consultar-tab-pane" aria-selected="true">Consultar</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link nav-link-g" id="movimientos-tab" data-bs-toggle="tab"
-                            data-bs-target="#movimientos-tab-pane" type="button" role="tab"
-                            aria-controls="movimientos-tab-pane" aria-selected="false">Movimientos</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link nav-link-g" id="invMens-tab" data-bs-toggle="tab"
-                            data-bs-target="#invMens-tab-pane" type="button" role="tab"
-                            aria-controls="invMens-tab-pane" aria-selected="false">Inventario Mensual</button>
-                    </li>
-                </ul>
-                <div class="tab-content p-4 border border-top-0 rounded-bottom " id="tabInventarioContent">
-                    <div class="tab-pane fade show active" id="consultar-tab-pane" role="tabpanel"
-                        aria-labelledby="consultar-tab" tabindex="0">
-                        <nav class="row">
-                            <div class="col">
-                                <button class="btn btn-secondary textMain fw-semibold" type="button"
-                                    data-bs-toggle="modal" data-bs-target="#modalAddRef" id="btnGeneric">
-                                    <i class="bi bi-plus-square"></i> Agregar producto
-                                </button>
-                                <div class="modal fade" id="modalAddRef" tabindex="-1" aria-labelledby="tituloModalProducto" aria-hidden="true">
-                                
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                
-                                            <div class="modal-header">
-                                                <h1 class="modal-title fs-5" id="tituloModalProducto">
-                                                    Nuevo producto
-                                                </h1>
-                                
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                            </div>
-                                
-                                            <div class="modal-body">
-                                
-                                                <form id="formNuevoProducto">
-                                
-                                                    <div class="form-group">
-                                
-                                                        <div class="row p-3">
-                                                            <div class="col">
-                                                                <label for="nombreProducto" class="form-label textSecondary fw-semibold">
-                                                                    Nombre del producto
-                                                                </label>
-                                
-                                                                <input type="text" id="nombreProducto" class="form-control textSecondary fw-semibold"
-                                                                    required>
-                                                            </div>
-                                                        </div>
-                                
-                                                        <div class="row p-3">
-                                
-                                                            <div class="col">
-                                                                <label for="unidadMedidad" class="form-label textSecondary fw-semibold">
-                                                                    Unidad de medida
-                                                                </label>
-                                
-                                                                <select name="unidadMedidad" id="unidadMedidad" class="form-select" required>
-                                                                    <option value="">Seleccionar unidad</option>
-                                                                </select>
-                                                            </div>
-                                
-                                                            <div class="col">
-                                                                <label for="precioProducto" class="form-label textSecondary fw-semibold">
-                                                                    Costo de compra unitario
-                                                                </label>
-                                
-                                                                <input type="number" id="precioProducto" class="form-control textSecondary fw-semibold"
-                                                                    min="0" step="0.01" required>
-                                                            </div>
-                                
-                                                        </div>
-                                
-                                                        <div class="row p-3">
-                                
-                                                            <div class="col">
-                                                                <label for="existenciaInicial" class="form-label textSecondary fw-semibold">
-                                                                    Existencia inicial
-                                                                </label>
-                                
-                                                                <input type="number" id="existenciaInicial"
-                                                                    class="form-control textSecondary fw-semibold" min="0" step="0.01" required>
-                                                            </div>
-                                
-                                                            <div class="col">
-                                                                <label for="stockMinimo" class="form-label textSecondary fw-semibold">
-                                                                    Stock mínimo
-                                                                </label>
-                                
-                                                                <input type="number" id="stockMinimo" class="form-control textSecondary fw-semibold"
-                                                                    min="0" step="0.01" required>
-                                                            </div>
-                                
-                                                        </div>
-                                
-                                                    </div>
-                                
-                                                    <div class="modal-footer">
-                                                        <button class="btn btn-success textMain fw-semibold btnGeneric" type="submit">
-                                                            Guardar producto
-                                                        </button>
-                                
-                                                        <button class="btn btn-outline-dark fw-semibold" type="button" data-bs-dismiss="modal">
-                                                            Cancelar
-                                                        </button>
-                                                    </div>
-                                
-                                                </form>
-                                
-                                            </div>
-                                
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </nav>
-                        <div class="container-fluid">
-                            <hr>
-                            <div class="row">
-                                <table class="table">
-                                    <!-- Deben extraerse datos para llenar esta tabla -->
-                                    <thead>
-                                        <tr>
-                                            <th scope="col" onclick="ordenarInventario('producto')" style="cursor: pointer;">
-                                                Producto ↕
-                                            </th>
-                                            <th scope="col" onclick="ordenarInventario('unidad')" style="cursor: pointer;">
-                                                Unidad ↕
-                                            </th>
-                                            <th scope="col" onclick="ordenarInventario('entrada')" style="cursor: pointer;">
-                                                Última entrada ↕
-                                            </th>
-                                            <th scope="col" onclick="ordenarInventario('existencia')" style="cursor: pointer;">
-                                                Existencia actual ↕
-                                            </th>
-                                            <th scope="col" onclick="ordenarInventario('nivel')" style="cursor: pointer;">
-                                                Nivel ↕
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tablaInventario"></tbody>
-                                    </table>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="tab-pane fade " id="movimientos-tab-pane" role="tabpanel"
-                        aria-labelledby="movimientos-tab" tabindex="0">
-                        <div class="row align-items-center">
-                        
-                            <div class="col-3">
-                                <input type="date" id="filtroFecha" class="form-control textSecondary fw-semibold">
-                            </div>
-                        
-                            <div class="col-3">
-                                <input type="text" id="filtroProducto" class="form-control textSecondary fw-semibold"
-                                    placeholder="Buscar producto...">
-                            </div>
-                        
-                            <div class="col-auto">
-                                <button type="button" id="btnBorrarFiltros" class="btn btn-secondary textMain fw-semibold btnGeneric">
-                                    <i class="bi bi-x-circle"></i> Borrar filtros
-                                </button>
-                            </div>
-                        
-                        </div>
-                        <hr>
-                        <div class="row">
-                            <table class="table">
-                                <thead>
-                                    <tr>
-                                        <th>Fecha</th>
-                                        <th>Producto</th>
-                                        <th>Entrada</th>
-                                        <th>Salida</th>
-                                        <th>Saldo</th>
-                                    </tr>
-                                </thead>
-                        
-                                <tbody id="tablaMovimientos">
-                                    <!-- Los movimientos se cargan desde JavaScript -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    <div class="tab-pane fade" id="invMens-tab-pane" role="tabpanel" aria-labelledby="invMens-tab" tabindex="0">
-                    
-                        <div class="row align-items-center">
-                    
-                            <div class="col-3">
-                                <select id="mesInventario" class="form-select textSecondary fw-semibold">
-                                    <option value="">Seleccionar mes</option>
-                                </select>
-                            </div>
-                    
-                            <div class="col-3">
-                                <button type="button" id="btnDescargarInventario" class="btn btn-secondary textMain fw-semibold btnGeneric">
-                                    <i class="bi bi-arrow-down-square-fill"></i>
-                                    Descargar
-                                </button>
-                            </div>
-                    
-                        </div>
-                    
-                        <hr>
-                    
-                        <div class="row">
-                            <table class="table">
-                    
-                                <thead>
-                                    <tr>
-                                        <th>Producto</th>
-                                        <th>Cantidad</th>
-                                        <th>Costo unitario</th>
-                                        <th>Valor total</th>
-                                    </tr>
-                                </thead>
-                    
-                                <tbody id="tablaInventarioMensual">
-                                    <!-- Datos cargados desde JavaScript -->
-                                </tbody>
-                    
-                                <tfoot>
-                                    <tr>
-                                        <td colspan="3">
-                                            <h6 class="textSecondary fw-semibold">
-                                                Valor total del inventario
-                                            </h6>
-                                        </td>
-                    
-                                        <td>
-                                            <h6 class="textSecondary fw-semibold" id="totalInventarioMensual">
-                                                $0
-                                            </h6>
-                                        </td>
-                                    </tr>
-                                </tfoot>
-                    
-                            </table>
-                        </div>
-                    
-                    </div>
-
-                </div>
-            </div>
-        </div>
-    </div>
 </body>
 
 </html>

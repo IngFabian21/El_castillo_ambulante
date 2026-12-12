@@ -1,73 +1,188 @@
-$mainColor: #B8471F;
-$secondaryColor: #E8973A;
-$tarjetaColor: #F4E4C7;
-$fondoColor: #f8f5f0;
-$tarjetaColor: #F4E4C7;
-$mainText: #FBF6EC;
-$secondaryText: #2E4D3E;
-$navTabsColor: #E8D9BE;
 
-body{
-    background-color: $mainText;
+// ==========================================
+// COLORES - EL CASTILLO AMBULANTE
+// ==========================================
+
+$mainColor: #173B83;
+$secondaryColor: #F5CE4E;
+$tarjetaColor: #E5F5FD;
+$fondoColor: #F4FAFE;
+
+$mainText: #FBFDFF;
+$secondaryText: #244477;
+
+$navTabsColor: #C9E2F3;
+
+// Colores complementarios
+$colorPink: #ED7199;
+$colorGreen: #43A978;
+$colorOrange: #EB8048;
+
+
+// ==========================================
+// CONFIGURACIÓN GENERAL
+// ==========================================
+
+body {
+    background-color: $fondoColor;
+    color: $secondaryText;
 }
+
+
+// ==========================================
+// NAVEGACIÓN SUPERIOR Y LATERAL
+// ==========================================
+
+.navbarStyles {
+    background-color: $mainColor;
+}
+
 .nav-tabs-g {
-    border-bottom: 1px solid $navTabsColor ;
+    border-bottom: 1px solid $navTabsColor;
 }
+
 .nav-tabs-g .nav-link-g {
     border: none;
-    border-radius: 0;
+    border-radius: 8px 8px 0 0;
     background: transparent;
     color: $secondaryText;
-    font-weight: 500;
+    font-weight: 600;
     padding: 0.65rem 1rem;
-    border-bottom: 2px solid transparent;
+    border-bottom: 3px solid transparent;
     margin-bottom: -1px;
+    transition: all 0.2s ease;
 }
-.navbarStyles {
-  background-color: $mainColor;
-}
+
 .nav-tabs-g .nav-link-g:hover {
     color: $mainColor;
+    background-color: $tarjetaColor;
     border-color: transparent;
 }
+
 .nav-tabs-g .nav-link-g.active {
     background: transparent;
-    color:  $mainColor;
-    border-bottom: 2px solid $mainColor;
+    color: $mainColor;
+    border-bottom: 3px solid $secondaryColor;
 }
-a{
-    text-decoration-color: $secondaryText ;
+
+
+// ==========================================
+// ENLACES Y TEXTOS
+// ==========================================
+
+a {
+    text-decoration-color: $secondaryText;
     color: $secondaryText;
 }
-.textMain{
+
+.textMain {
     color: $mainText;
 }
-.textSecondary{
+
+.textSecondary {
     color: $secondaryText;
 }
+
+
+// ==========================================
+// TARJETAS Y CONTENEDORES
+// ==========================================
+
 .paddingCard {
     padding: 10px;
     padding-right: 10px;
 }
-#dropdownUser{
-    background-color: $secondaryColor;
-}
-#cardDashboard{
+
+#cardDashboard {
     background-color: $tarjetaColor;
-}
-#btnGeneric{
-    background-color: $secondaryColor;
-    border-style: hidden;
-}
-.btnGeneric{
-    background-color: $secondaryColor;
-    border-style: hidden;
-}
-.backgroundGen{
-    background-color: $tarjetaColor;
-    border-style: hidden;
-}
-.date{
-    width: 50%;
+    border: 1px solid $navTabsColor;
+    border-radius: 12px;
 }
 
+.backgroundGen {
+    background-color: $tarjetaColor;
+    border: 1px solid $navTabsColor;
+    border-radius: 10px;
+}
+
+
+// ==========================================
+// BOTONES
+// ==========================================
+
+#btnGeneric,
+.btnGeneric {
+    background-color: $secondaryColor;
+    color: $mainColor;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+#btnGeneric:hover,
+.btnGeneric:hover {
+    background-color: $colorOrange;
+    color: #FFFFFF;
+}
+
+#btnGeneric:focus,
+.btnGeneric:focus {
+    box-shadow: 0 0 0 0.2rem rgba(245, 206, 78, 0.35);
+}
+
+
+// ==========================================
+// MENÚ DE USUARIO
+// ==========================================
+
+#dropdownUser {
+    background-color: $secondaryColor;
+    color: $mainColor;
+    border: none;
+}
+
+
+// ==========================================
+// FORMULARIOS
+// ==========================================
+
+.form-control,
+.form-select {
+    border-color: $navTabsColor;
+    border-radius: 8px;
+    color: $secondaryText;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: $mainColor;
+    box-shadow: 0 0 0 0.2rem rgba(23, 59, 131, 0.12);
+}
+
+
+// ==========================================
+// TABLAS
+// ==========================================
+
+.table {
+    color: $secondaryText;
+}
+
+.table thead th {
+    color: $mainColor;
+    border-bottom-color: $navTabsColor;
+}
+
+.table tbody td {
+    border-bottom-color: $navTabsColor;
+}
+
+
+// ==========================================
+// OTROS
+// ==========================================
+
+.date {
+    width: 50%;
+}

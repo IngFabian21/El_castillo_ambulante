@@ -1,9 +1,9 @@
 
 /* ==========================================================
-   ECONOMÍA
+   ECONOMÍA - EL CASTILLO
    Datos consultados y registrados mediante la API de MySQL.
    API: http://localhost:3000/api/economia
-   ========================================================== */
+========================================================== */
 
 document.addEventListener("DOMContentLoaded", async function () {
 
@@ -18,6 +18,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     let graficaEconomia = null;
 
     const obtenerToken = () => {
+
         if (!window.Auth || typeof Auth.obtenerToken !== "function") {
             throw new Error("No se encontró el sistema de autenticación.");
         }
@@ -68,6 +69,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     function formatoCOPEconomia(valor) {
+
         return new Intl.NumberFormat("es-CO", {
             style: "currency",
             currency: "COP",
@@ -80,7 +82,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (!fecha) return "";
 
         const texto = String(fecha).substring(0, 10);
-
         const partes = texto.split("-");
 
         if (partes.length !== 3) return texto;
@@ -115,6 +116,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     function obtenerConceptoPorId(id) {
+
         return conceptosEconomia.find(
             concepto => Number(concepto.id_concept) === Number(id)
         );
@@ -127,6 +129,12 @@ document.addEventListener("DOMContentLoaded", async function () {
     function obtenerColorTipo(tipo) {
         return tipo === "IN" ? "success" : "danger";
     }
+
+    const nombresMeses = [
+        "Enero", "Febrero", "Marzo", "Abril",
+        "Mayo", "Junio", "Julio", "Agosto",
+        "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
 
     // =====================================================
     // 2. CONSULTAS GENERALES
@@ -141,13 +149,15 @@ document.addEventListener("DOMContentLoaded", async function () {
         return conceptosEconomia;
     }
 
-    async function cargarMovimientosDesdeAPI(mes = "") {
+    async function cargarMovimientosDesdeAPI(mes) {
 
-        const parametros = mes
-            ? `?mes=${encodeURIComponent(mes)}`
-            : "";
+        if (!mes || !/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) {
+            throw new Error("El mes de consulta no es válido.");
+        }
 
-        const datos = await consultarAPI(`/movimientos${parametros}`);
+        const datos = await consultarAPI(
+            `/movimientos?mes=${encodeURIComponent(mes)}`
+        );
 
         return Array.isArray(datos) ? datos : [];
     }
@@ -179,24 +189,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     const balanceMes = document.getElementById(
         "balanceMes"
     );
-
-    function obtenerUltimoMesRegistrado(movimientos) {
-
-        if (!movimientos.length) {
-            return obtenerMesActual();
-        }
-
-        const fechas = movimientos
-            .map(movimiento =>
-                String(movimiento.date_accounting).substring(0, 7)
-            )
-            .filter(mes => /^\d{4}-\d{2}$/.test(mes))
-            .sort();
-
-        return fechas.length
-            ? fechas[fechas.length - 1]
-            : obtenerMesActual();
-    }
 
     function actualizarResumenMensual(movimientos) {
 
@@ -254,6 +246,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             return `
                 <tr>
+
                     <td>
                         ${formatoFechaEconomia(movimiento.date_accounting)}
                     </td>
@@ -275,6 +268,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     <td class="fw-semibold">
                         ${formatoCOPEconomia(movimiento.amount)}
                     </td>
+
                 </tr>
             `;
 
@@ -319,6 +313,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     if (btnBuscarMovimientos) {
+
         btnBuscarMovimientos.addEventListener("click", () => {
 
             if (!mesMovimientos?.value) {
@@ -381,6 +376,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         selectConceptoMovimiento.innerHTML = `
             <option value="">Seleccionar concepto</option>
+
             ${conceptosActivos.map(concepto => `
                 <option value="${concepto.id_concept}">
                     ${escaparHTML(concepto.name_concept)}
@@ -420,7 +416,8 @@ document.addEventListener("DOMContentLoaded", async function () {
                 const idConcepto = Number(selectConceptoMovimiento?.value);
                 const fecha = fechaMovimiento?.value;
                 const monto = Number(valorMovimiento?.value);
-                const descripcion = descripcionMovimiento?.value.trim() || null;
+                const descripcion =
+                    descripcionMovimiento?.value.trim() || null;
 
                 const concepto = obtenerConceptoPorId(idConcepto);
 
@@ -429,8 +426,13 @@ document.addEventListener("DOMContentLoaded", async function () {
                     return;
                 }
 
-                if (concepto.type_concept !== obtenerTipoMovimientoSeleccionado()) {
-                    mostrarMensaje("El concepto no corresponde al tipo de movimiento seleccionado.");
+                if (
+                    concepto.type_concept !==
+                    obtenerTipoMovimientoSeleccionado()
+                ) {
+                    mostrarMensaje(
+                        "El concepto no corresponde al tipo de movimiento seleccionado."
+                    );
                     return;
                 }
 
@@ -444,8 +446,10 @@ document.addEventListener("DOMContentLoaded", async function () {
                     return;
                 }
 
-                if (descripcion.length > 250) {
-                    mostrarMensaje("La descripción no puede superar los 250 caracteres.");
+                if (descripcion && descripcion.length > 250) {
+                    mostrarMensaje(
+                        "La descripción no puede superar los 250 caracteres."
+                    );
                     return;
                 }
 
@@ -462,14 +466,17 @@ document.addEventListener("DOMContentLoaded", async function () {
                 });
 
                 mostrarMensaje(
-                    respuesta.mensaje || "Movimiento registrado correctamente."
+                    respuesta.mensaje ||
+                    "Movimiento registrado correctamente."
                 );
 
                 formNuevoMovimiento.reset();
 
                 const entrada = document.getElementById("ReMovEntrada");
 
-                if (entrada) entrada.checked = true;
+                if (entrada) {
+                    entrada.checked = true;
+                }
 
                 if (fechaMovimiento) {
                     fechaMovimiento.value = obtenerFechaLocal();
@@ -477,11 +484,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                 cargarConceptosMovimiento();
 
-                const instanciaModal = bootstrap.Modal.getInstance(
-                    modalMovimiento
-                );
+                bootstrap.Modal.getInstance(modalMovimiento)?.hide();
 
-                instanciaModal?.hide();
+                // Si el movimiento corresponde a otro mes,
+                // se selecciona ese mes para mostrarlo.
+                if (mesMovimientos) {
+                    mesMovimientos.value = fecha.substring(0, 7);
+                }
 
                 await refrescarDatosEconomia();
 
@@ -523,69 +532,85 @@ document.addEventListener("DOMContentLoaded", async function () {
         "balanceAnio"
     );
 
-    function cargarAniosEstadisticas(movimientos) {
+    function cargarAniosEstadisticas() {
 
         if (!anioEstadisticas) return;
 
-        const anios = [...new Set(
-            movimientos
-                .map(movimiento =>
-                    String(movimiento.date_accounting).substring(0, 4)
-                )
-                .filter(anio => /^\d{4}$/.test(anio))
-        )];
+        const anioActual = new Date().getFullYear();
 
-        const anioActual = String(new Date().getFullYear());
+        const anios = [];
 
-        if (!anios.includes(anioActual)) {
-            anios.push(anioActual);
+        // Año actual y cinco años anteriores.
+        for (let i = 0; i <= 5; i++) {
+            anios.push(anioActual - i);
         }
-
-        anios.sort((a, b) => Number(b) - Number(a));
 
         anioEstadisticas.innerHTML = anios.map(anio => `
             <option value="${anio}">${anio}</option>
         `).join("");
 
-        if (anios.length) {
-            anioEstadisticas.value = anios[0];
-        }
+        anioEstadisticas.value = String(anioActual);
     }
 
-    function renderizarTablaEstadisticas(conceptos) {
+    function completarMesesEstadisticas(meses) {
+
+        const mesesCompletos = Array.from(
+            { length: 12 },
+            (_, indice) => ({
+                mes: indice + 1,
+                ingresos: 0,
+                gastos: 0
+            })
+        );
+
+        (Array.isArray(meses) ? meses : []).forEach(item => {
+
+            const posicion = Number(item.mes) - 1;
+
+            if (posicion >= 0 && posicion < 12) {
+
+                mesesCompletos[posicion] = {
+                    mes: Number(item.mes),
+                    ingresos: Number(item.ingresos) || 0,
+                    gastos: Number(item.gastos) || 0
+                };
+            }
+        });
+
+        return mesesCompletos;
+    }
+
+    function renderizarTablaEstadisticas(meses) {
 
         if (!tablaEstadisticas) return;
 
-        if (!conceptos.length) {
+        const mesesCompletos = completarMesesEstadisticas(meses);
 
-            tablaEstadisticas.innerHTML = `
-                <tr>
-                    <td colspan="3" class="text-center textSecondary">
-                        No hay movimientos registrados para este año.
-                    </td>
-                </tr>
-            `;
+        tablaEstadisticas.innerHTML = mesesCompletos.map(item => {
 
-            return;
-        }
-
-        tablaEstadisticas.innerHTML = conceptos.map(concepto => {
-
-            const tipo = concepto.type_concept;
+            const ingresos = Number(item.ingresos) || 0;
+            const gastos = Number(item.gastos) || 0;
+            const balance = ingresos - gastos;
 
             return `
                 <tr>
-                    <td>${escaparHTML(concepto.name_concept)}</td>
 
                     <td>
-                        <span class="badge bg-${obtenerColorTipo(tipo)}">
-                            ${obtenerTipoTexto(tipo)}
-                        </span>
+                        ${nombresMeses[item.mes - 1]}
                     </td>
 
                     <td class="fw-semibold">
-                        ${formatoCOPEconomia(concepto.total)}
+                        ${formatoCOPEconomia(ingresos)}
                     </td>
+
+                    <td class="fw-semibold">
+                        ${formatoCOPEconomia(gastos)}
+                    </td>
+
+                    <td class="fw-semibold">
+                        ${formatoCOPEconomia(balance)}
+                    </td>
+
                 </tr>
             `;
 
@@ -600,26 +625,18 @@ document.addEventListener("DOMContentLoaded", async function () {
             return;
         }
 
-        const nombresMeses = [
-            "Enero", "Febrero", "Marzo", "Abril",
-            "Mayo", "Junio", "Julio", "Agosto",
-            "Septiembre", "Octubre", "Noviembre", "Diciembre"
-        ];
+        const mesesCompletos = completarMesesEstadisticas(meses);
 
-        const ingresos = Array(12).fill(0);
-        const gastos = Array(12).fill(0);
+        const ingresos = mesesCompletos.map(item =>
+            Number(item.ingresos) || 0
+        );
 
-        meses.forEach(item => {
-
-            const posicion = Number(item.mes) - 1;
-
-            if (posicion >= 0 && posicion < 12) {
-                ingresos[posicion] = Number(item.ingresos) || 0;
-                gastos[posicion] = Number(item.gastos) || 0;
-            }
-        });
+        const gastos = mesesCompletos.map(item =>
+            Number(item.gastos) || 0
+        );
 
         const opciones = {
+
             chart: {
                 type: "bar",
                 height: 350,
@@ -716,9 +733,11 @@ document.addEventListener("DOMContentLoaded", async function () {
                     formatoCOPEconomia(balance);
             }
 
-            renderizarTablaEstadisticas(datos.conceptos || []);
+            const meses = completarMesesEstadisticas(datos.meses || []);
 
-            renderizarGraficaEconomia(datos.meses || []);
+            renderizarTablaEstadisticas(meses);
+
+            renderizarGraficaEconomia(meses);
 
         } catch (error) {
 
@@ -790,6 +809,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             return `
                 <tr>
+
                     <td>
                         ${escaparHTML(concepto.name_concept)}
                     </td>
@@ -809,6 +829,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </td>
 
                     <td>
+
                         <button
                             type="button"
                             class="btn btn-sm btn-outline-primary"
@@ -816,8 +837,11 @@ document.addEventListener("DOMContentLoaded", async function () {
                             title="Editar concepto">
 
                             <i class="bi bi-pencil-square"></i>
+
                         </button>
+
                     </td>
+
                 </tr>
             `;
 
@@ -865,8 +889,13 @@ document.addEventListener("DOMContentLoaded", async function () {
                     return;
                 }
 
-                if (nombre.length > 100 || (descripcion && descripcion.length > 250)) {
-                    mostrarMensaje("Revisa la longitud del nombre o la descripción.");
+                if (
+                    nombre.length > 100 ||
+                    (descripcion && descripcion.length > 250)
+                ) {
+                    mostrarMensaje(
+                        "Revisa la longitud del nombre o la descripción."
+                    );
                     return;
                 }
 
@@ -880,7 +909,8 @@ document.addEventListener("DOMContentLoaded", async function () {
                 });
 
                 mostrarMensaje(
-                    respuesta.mensaje || "Concepto registrado correctamente."
+                    respuesta.mensaje ||
+                    "Concepto registrado correctamente."
                 );
 
                 formAddConcepto.reset();
@@ -1003,8 +1033,13 @@ document.addEventListener("DOMContentLoaded", async function () {
                     return;
                 }
 
-                if (nombre.length > 100 || (descripcion && descripcion.length > 250)) {
-                    mostrarMensaje("Revisa la longitud del nombre o la descripción.");
+                if (
+                    nombre.length > 100 ||
+                    (descripcion && descripcion.length > 250)
+                ) {
+                    mostrarMensaje(
+                        "Revisa la longitud del nombre o la descripción."
+                    );
                     return;
                 }
 
@@ -1022,7 +1057,8 @@ document.addEventListener("DOMContentLoaded", async function () {
                 );
 
                 mostrarMensaje(
-                    respuesta.mensaje || "Concepto actualizado correctamente."
+                    respuesta.mensaje ||
+                    "Concepto actualizado correctamente."
                 );
 
                 bootstrap.Modal.getInstance(
@@ -1062,21 +1098,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         cargarConceptosMovimiento();
 
-        // Consulta todos los movimientos para identificar el último mes y
-        // los años disponibles en el selector de estadísticas.
-        const todosLosMovimientos = await cargarMovimientosDesdeAPI();
+        // Solo se consulta el mes seleccionado.
+        const mesSeleccionado =
+            mesMovimientos?.value || obtenerMesActual();
 
-        const mesInicial = mesMovimientos?.value ||
-            obtenerUltimoMesRegistrado(todosLosMovimientos);
+        await actualizarMovimientosEconomia(mesSeleccionado);
 
-        if (mesMovimientos) {
-            mesMovimientos.value = mesInicial;
-        }
-
-        cargarAniosEstadisticas(todosLosMovimientos);
-
-        await actualizarMovimientosEconomia(mesInicial);
-
+        // Las estadísticas se consultan para el año seleccionado.
         await actualizarEstadisticasEconomia(
             anioEstadisticas?.value
         );
@@ -1088,26 +1116,27 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     try {
 
+        // Cargar conceptos.
         await cargarConceptosDesdeAPI();
 
         renderizarTablaConceptos();
 
         cargarConceptosMovimiento();
 
-        const todosLosMovimientos = await cargarMovimientosDesdeAPI();
-
-        const mesInicial = obtenerUltimoMesRegistrado(
-            todosLosMovimientos
-        );
-
+        // Inicializar filtro con el mes actual.
         if (mesMovimientos) {
-            mesMovimientos.value = mesInicial;
+            mesMovimientos.value = obtenerMesActual();
         }
 
-        cargarAniosEstadisticas(todosLosMovimientos);
+        // Inicializar selector de años.
+        cargarAniosEstadisticas();
 
-        await actualizarMovimientosEconomia(mesInicial);
+        // Consultar movimientos del mes actual.
+        await actualizarMovimientosEconomia(
+            obtenerMesActual()
+        );
 
+        // Consultar estadísticas del año actual.
         await actualizarEstadisticasEconomia(
             anioEstadisticas?.value
         );

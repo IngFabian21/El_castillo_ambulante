@@ -1,362 +1,667 @@
 
-document.addEventListener("DOMContentLoaded", async () => {
+ // =====================================================
+ // DASHBOARD - EL CASTILLO
+ // =====================================================
 
-    // =====================================================
-    // 1. CONFIGURACIÓN Y ELEMENTOS
-    // =====================================================
+// Rutas de la API
+const API = {
+    ventas: "http://localhost:3000/api/ventas",
+    productos: "http://localhost:3000/api/inventario/productos",
+    insumos: "http://localhost:3000/api/inventario/insumos",
+    caja: "http://localhost:3000/api/caja"
+};
 
-    const API = {
-        pedidos: "http://localhost:3000/api/pedidos",
-        inventario: "http://localhost:3000/api/inventario",
-        cobranza: "http://localhost:3000/api/cobranza",
-        economia: "http://localhost:3000/api/economia"
-    };
+// =====================================================
+// ELEMENTOS DEL DOM
+// =====================================================
 
-    const elementos = {
-        pedidosHoy: document.getElementById("pedidosHoy"),
-        ingresosMes: document.getElementById("ingresosMes"),
-        clientesDeuda: document.getElementById("clientesDeuda"),
-        gastosMes: document.getElementById("gastosMes"),
+const elementos = {
+    fecha: document.getElementById("fechaDashboard"),
 
-        alertaInventario: document.getElementById("alertaInventario"),
-        cantidadInventario: document.getElementById("cantidadInventario"),
-        textoInventario: document.getElementById("textoInventario"),
+    ventasHoy: document.getElementById("ventasHoy"),
+    ventasMes: document.getElementById("ventasMes"),
+    productosActivos: document.getElementById("productosActivos"),
+    gananciaMes: document.getElementById("gananciaMes"),
 
-        alertaCobranza: document.getElementById("alertaCobranza"),
-        cantidadFacturas: document.getElementById("cantidadFacturas"),
-        textoFacturas: document.getElementById("textoFacturas")
-    };
+    tablaVentasZona: document.getElementById("tablaVentasZona"),
+    tablaProductosMasVendidos: document.getElementById("tablaProductosMasVendidos"),
 
+    alertaProductos: document.getElementById("alertaProductos"),
+    cantidadProductosBajos: document.getElementById("cantidadProductosBajos"),
+    textoProductosBajos: document.getElementById("textoProductosBajos"),
 
-    // =====================================================
-    // 2. FUNCIONES GENERALES
-    // =====================================================
+    alertaInsumos: document.getElementById("alertaInsumos"),
+    cantidadInsumosBajos: document.getElementById("cantidadInsumosBajos"),
+    textoInsumosBajos: document.getElementById("textoInsumosBajos"),
 
-    function obtenerFechaLocal() {
-        const hoy = new Date();
+    inventarioSinAlertas: document.getElementById("inventarioSinAlertas"),
 
-        const anio = hoy.getFullYear();
-        const mes = String(hoy.getMonth() + 1).padStart(2, "0");
-        const dia = String(hoy.getDate()).padStart(2, "0");
+    estadoCaja: document.getElementById("estadoCajaDashboard"),
+    efectivoCaja: document.getElementById("efectivoCajaDashboard")
+};
+
+// =====================================================
+// FUNCIONES GENERALES
+// =====================================================
+
+function obtenerFechaLocal() {
+    const fecha = new Date();
+
+    const anio = fecha.getFullYear();
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const dia = String(fecha.getDate()).padStart(2, "0");
+
+    return `${anio}-${mes}-${dia}`;
+}
+
+function obtenerMesActual() {
+    return obtenerFechaLocal().substring(0, 7);
+}
+
+function obtenerFechaRegistro(fecha) {
+    if (!fecha) return "";
+
+    if (typeof fecha === "string") {
+        return fecha.substring(0, 10);
+    }
+
+    if (fecha instanceof Date) {
+        const anio = fecha.getFullYear();
+        const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+        const dia = String(fecha.getDate()).padStart(2, "0");
 
         return `${anio}-${mes}-${dia}`;
     }
 
-    function obtenerMesActual() {
-        return obtenerFechaLocal().slice(0, 7);
+    return "";
+}
+
+function formatearMoneda(valor) {
+    return new Intl.NumberFormat("es-CO", {
+        style: "currency",
+        currency: "COP",
+        maximumFractionDigits: 0
+    }).format(Number(valor) || 0);
+}
+
+function obtenerToken() {
+    if (
+        window.Auth &&
+        typeof Auth.obtenerToken === "function"
+    ) {
+        return Auth.obtenerToken();
     }
 
-    function obtenerFechaRegistro(valor) {
-        if (!valor) return "";
+    return localStorage.getItem("token");
+}
 
-        if (typeof valor === "string") {
-            return valor.slice(0, 10);
-        }
+async function consultarAPI(url) {
+    const token = obtenerToken();
 
-        if (valor instanceof Date && !Number.isNaN(valor.getTime())) {
-            const anio = valor.getFullYear();
-            const mes = String(valor.getMonth() + 1).padStart(2, "0");
-            const dia = String(valor.getDate()).padStart(2, "0");
-
-            return `${anio}-${mes}-${dia}`;
-        }
-
-        return "";
+    if (!token) {
+        throw new Error("No se encontró el token de autenticación.");
     }
 
-    function formatearMoneda(valor) {
-        return new Intl.NumberFormat("es-CO", {
-            style: "currency",
-            currency: "COP",
-            maximumFractionDigits: 0
-        }).format(Number(valor) || 0);
+    const respuesta = await fetch(url, {
+        method: "GET",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+        }
+    });
+
+    let datos;
+
+    try {
+        datos = await respuesta.json();
+    } catch {
+        datos = null;
     }
 
-    function obtenerToken() {
-        if (
-            !window.Auth ||
-            typeof window.Auth.obtenerToken !== "function"
-        ) {
-            throw new Error("No se encontró el sistema de autenticación.");
-        }
-
-        const token = window.Auth.obtenerToken();
-
-        if (!token) {
-            throw new Error("No hay una sesión activa.");
-        }
-
-        return token;
+    if (!respuesta.ok) {
+        throw new Error(
+            datos?.mensaje ||
+            datos?.error ||
+            `Error al consultar la API (${respuesta.status}).`
+        );
     }
 
-    async function consultarAPI(url) {
-        const token = obtenerToken();
+    return datos;
+}
 
-        const respuesta = await fetch(url, {
-            method: "GET",
-            headers: {
-                "Authorization": `Bearer ${token}`,
-                "Content-Type": "application/json"
+function mostrarValor(elemento, valor) {
+    if (elemento) {
+        elemento.textContent = valor;
+    }
+}
+
+function mostrarError(seccion, error) {
+    console.error(`Error al cargar ${seccion}:`, error);
+}
+
+// =====================================================
+// FECHA DEL DASHBOARD
+// =====================================================
+
+function cargarFechaDashboard() {
+    if (!elementos.fecha) return;
+
+    const fecha = new Date();
+
+    elementos.fecha.textContent = fecha.toLocaleDateString("es-CO", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
+}
+
+// =====================================================
+// PRODUCTOS ACTIVOS
+// =====================================================
+
+function productoEstaActivo(producto) {
+    const estado = producto.status_prod;
+
+    // Si la API no devuelve el estado, se considera
+    // que el registro recibido está disponible.
+    if (estado === undefined || estado === null) {
+        return true;
+    }
+
+    const estadoNormalizado = String(estado)
+        .trim()
+        .toUpperCase();
+
+    return ["AC", "ACTIVO", "A", "1"].includes(estadoNormalizado);
+}
+
+async function cargarProductosActivos() {
+    try {
+        const productos = await consultarAPI(API.productos);
+
+        if (!Array.isArray(productos)) {
+            throw new Error("La API no devolvió una lista válida de productos.");
+        }
+
+        const activos = productos.filter(productoEstaActivo);
+
+        mostrarValor(
+            elementos.productosActivos,
+            activos.length
+        );
+
+    } catch (error) {
+        mostrarError("productos activos", error);
+        mostrarValor(elementos.productosActivos, "—");
+    }
+}
+
+// =====================================================
+// VENTAS Y GANANCIA
+// =====================================================
+
+async function cargarVentas() {
+    try {
+        const ventas = await consultarAPI(API.ventas);
+
+        if (!Array.isArray(ventas)) {
+            throw new Error("La API de ventas no devolvió una lista válida.");
+        }
+
+        const fechaHoy = obtenerFechaLocal();
+        const mesActual = obtenerMesActual();
+
+        let totalVentasHoy = 0;
+        let totalVentasMes = 0;
+        let totalInversionMes = 0;
+
+        ventas.forEach(venta => {
+            const fechaVenta = obtenerFechaRegistro(venta.date_sale);
+
+            // Total vendido durante el día
+            if (fechaVenta === fechaHoy) {
+                totalVentasHoy += Number(venta.total_sale) || 0;
+            }
+
+            // Ventas e inversión del mes actual
+            if (fechaVenta.startsWith(mesActual)) {
+                totalVentasMes += Number(venta.total_sale) || 0;
+
+                if (Array.isArray(venta.detalles)) {
+                    venta.detalles.forEach(detalle => {
+                        const cantidad = Number(detalle.quantity) || 0;
+                        const costoUnitario =
+                            Number(detalle.unit_cost_snapshot) || 0;
+
+                        totalInversionMes += cantidad * costoUnitario;
+                    });
+                }
             }
         });
 
-        let datos;
+        const gananciaMes = totalVentasMes - totalInversionMes;
 
-        try {
-            datos = await respuesta.json();
-        } catch {
-            throw new Error("El servidor devolvió una respuesta inválida.");
-        }
+        mostrarValor(
+            elementos.ventasHoy,
+            formatearMoneda(totalVentasHoy)
+        );
 
-        if (!respuesta.ok) {
-            throw new Error(
-                datos.mensaje || "No fue posible consultar la información."
-            );
-        }
+        mostrarValor(
+            elementos.ventasMes,
+            formatearMoneda(totalVentasMes)
+        );
 
-        return datos;
+        mostrarValor(
+            elementos.gananciaMes,
+            formatearMoneda(gananciaMes)
+        );
+
+        // Las estadísticas también utilizan las ventas
+        // que pertenecen al mes actual.
+        const ventasDelMes = ventas.filter(venta => {
+            const fechaVenta = obtenerFechaRegistro(venta.date_sale);
+            return fechaVenta.startsWith(mesActual);
+        });
+
+        cargarTablaVentasZona(ventasDelMes);
+        cargarTablaProductosMasVendidos(ventasDelMes);
+
+    } catch (error) {
+        mostrarError("ventas", error);
+
+        mostrarValor(elementos.ventasHoy, "—");
+        mostrarValor(elementos.ventasMes, "—");
+        mostrarValor(elementos.gananciaMes, "—");
+
+        mostrarMensajeTabla(
+            elementos.tablaVentasZona,
+            3,
+            "No fue posible cargar las ventas."
+        );
+
+        mostrarMensajeTabla(
+            elementos.tablaProductosMasVendidos,
+            3,
+            "No fue posible cargar los productos vendidos."
+        );
+    }
+}
+
+// =====================================================
+// TABLA: VENTAS POR ZONA
+// =====================================================
+
+function cargarTablaVentasZona(ventas) {
+    const tabla = elementos.tablaVentasZona;
+
+    if (!tabla) return;
+
+    const zonas = new Map();
+
+    ventas.forEach(venta => {
+        if (!Array.isArray(venta.detalles)) return;
+
+        venta.detalles.forEach(detalle => {
+            const nombreZona =
+                detalle.zone_name_snapshot || "Sin zona";
+
+            const totalDetalle = Number(detalle.subtotal) || 0;
+
+            if (!zonas.has(nombreZona)) {
+                zonas.set(nombreZona, {
+                    nombre: nombreZona,
+                    ventas: new Set(),
+                    total: 0
+                });
+            }
+
+            const zona = zonas.get(nombreZona);
+
+            // Se cuenta una venta por zona, aunque tenga
+            // varios productos pertenecientes a esa misma zona.
+            zona.ventas.add(venta.id_sale);
+
+            zona.total += totalDetalle;
+        });
+    });
+
+    const resultado = Array.from(zonas.values())
+        .sort((a, b) => b.total - a.total);
+
+    tabla.innerHTML = "";
+
+    if (resultado.length === 0) {
+        mostrarMensajeTabla(
+            tabla,
+            3,
+            "No hay ventas registradas este mes."
+        );
+        return;
     }
 
-    function mostrarError(nombre, error) {
-        console.error(`Error al cargar ${nombre}:`, error);
+    resultado.forEach(zona => {
+        const fila = document.createElement("tr");
+
+        const celdaZona = document.createElement("td");
+        celdaZona.textContent = zona.nombre;
+
+        const celdaVentas = document.createElement("td");
+        celdaVentas.className = "text-end";
+        celdaVentas.textContent = zona.ventas.size;
+
+        const celdaTotal = document.createElement("td");
+        celdaTotal.className = "text-end fw-semibold";
+        celdaTotal.textContent = formatearMoneda(zona.total);
+
+        fila.append(
+            celdaZona,
+            celdaVentas,
+            celdaTotal
+        );
+
+        tabla.appendChild(fila);
+    });
+}
+
+// =====================================================
+// TABLA: PRODUCTOS MÁS VENDIDOS
+// =====================================================
+
+function cargarTablaProductosMasVendidos(ventas) {
+    const tabla = elementos.tablaProductosMasVendidos;
+
+    if (!tabla) return;
+
+    const productos = new Map();
+
+    ventas.forEach(venta => {
+        if (!Array.isArray(venta.detalles)) return;
+
+        venta.detalles.forEach(detalle => {
+            const nombreProducto =
+                detalle.product_name_snapshot || "Producto sin nombre";
+
+            const cantidad = Number(detalle.quantity) || 0;
+            const subtotal = Number(detalle.subtotal) || 0;
+
+            if (!productos.has(nombreProducto)) {
+                productos.set(nombreProducto, {
+                    nombre: nombreProducto,
+                    cantidad: 0,
+                    total: 0
+                });
+            }
+
+            const producto = productos.get(nombreProducto);
+
+            producto.cantidad += cantidad;
+            producto.total += subtotal;
+        });
+    });
+
+    const resultado = Array.from(productos.values())
+        .sort((a, b) => b.cantidad - a.cantidad)
+        .slice(0, 5);
+
+    tabla.innerHTML = "";
+
+    if (resultado.length === 0) {
+        mostrarMensajeTabla(
+            tabla,
+            3,
+            "No hay productos vendidos este mes."
+        );
+        return;
     }
 
+    resultado.forEach(producto => {
+        const fila = document.createElement("tr");
 
-    // =====================================================
-    // 3. FUNCIONES DE RENDERIZADO
-    // =====================================================
+        const celdaProducto = document.createElement("td");
+        celdaProducto.textContent = producto.nombre;
 
-    function actualizarTextoAlerta(
-        alerta,
-        elementoCantidad,
-        elementoTexto,
-        cantidad,
-        singular,
-        plural,
-        verbo
-    ) {
-        if (!alerta || !elementoCantidad || !elementoTexto) {
+        const celdaCantidad = document.createElement("td");
+        celdaCantidad.className = "text-end";
+        celdaCantidad.textContent = producto.cantidad;
+
+        const celdaTotal = document.createElement("td");
+        celdaTotal.className = "text-end fw-semibold";
+        celdaTotal.textContent = formatearMoneda(producto.total);
+
+        fila.append(
+            celdaProducto,
+            celdaCantidad,
+            celdaTotal
+        );
+
+        tabla.appendChild(fila);
+    });
+}
+
+// =====================================================
+// MENSAJES DE LAS TABLAS
+// =====================================================
+
+function mostrarMensajeTabla(tabla, columnas, mensaje) {
+    if (!tabla) return;
+
+    tabla.innerHTML = "";
+
+    const fila = document.createElement("tr");
+    const celda = document.createElement("td");
+
+    celda.colSpan = columnas;
+    celda.className = "text-center text-muted";
+    celda.textContent = mensaje;
+
+    fila.appendChild(celda);
+    tabla.appendChild(fila);
+}
+
+// =====================================================
+// ESTADO DE CAJA
+// =====================================================
+
+async function cargarCaja() {
+    try {
+        const datos = await consultarAPI(API.caja);
+
+        const caja = datos?.caja;
+
+        if (!caja) {
+            mostrarValor(elementos.estadoCaja, "Cerrada");
+            mostrarValor(elementos.efectivoCaja, formatearMoneda(0));
+
+            if (elementos.estadoCaja) {
+                elementos.estadoCaja.className = "badge bg-secondary";
+            }
+
             return;
         }
 
-        if (cantidad > 0) {
-            elementoCantidad.textContent = cantidad;
+        mostrarValor(elementos.estadoCaja, "Abierta");
 
-            elementoTexto.textContent =
-                ` ${cantidad === 1 ? singular : plural} ${verbo}`;
+        mostrarValor(
+            elementos.efectivoCaja,
+            formatearMoneda(caja.expected_cash)
+        );
 
-            alerta.classList.remove("d-none");
-            alerta.classList.add("show");
+        if (elementos.estadoCaja) {
+            elementos.estadoCaja.className = "badge bg-success";
+        }
 
-        } else {
-            alerta.classList.add("d-none");
-            alerta.classList.remove("show");
+    } catch (error) {
+        mostrarError("caja", error);
 
-            elementoCantidad.textContent = "";
-            elementoTexto.textContent = "";
+        mostrarValor(elementos.estadoCaja, "No disponible");
+        mostrarValor(elementos.efectivoCaja, "—");
+
+        if (elementos.estadoCaja) {
+            elementos.estadoCaja.className = "badge bg-secondary";
         }
     }
+}
 
+// =====================================================
+// ALERTAS DE INVENTARIO
+// =====================================================
 
-    // =====================================================
-    // 4. PEDIDOS DEL DÍA
-    // GET /api/pedidos
-    // =====================================================
-
-    async function cargarPedidosHoy() {
-        try {
-            const pedidos = await consultarAPI(API.pedidos);
-
-            if (!Array.isArray(pedidos)) {
-                throw new Error("La respuesta de pedidos no es válida.");
-            }
-
-            const hoy = obtenerFechaLocal();
-
-            const cantidad = pedidos.filter(pedido =>
-                obtenerFechaRegistro(pedido.date_ord) === hoy
-            ).length;
-
-            elementos.pedidosHoy.textContent = cantidad;
-
-        } catch (error) {
-            mostrarError("pedidos", error);
-            elementos.pedidosHoy.textContent = "—";
-        }
+function contarRegistrosBajoStock(registros) {
+    if (!Array.isArray(registros)) {
+        throw new Error("La API no devolvió una lista válida.");
     }
 
+    return registros.filter(registro => {
+        const existencia = Number(registro.stock_current) || 0;
+        const minimo = Number(registro.min_stock) || 0;
 
-    // =====================================================
-    // 5. INGRESOS Y GASTOS DEL MES
-    // GET /api/economia/movimientos?mes=YYYY-MM
-    // =====================================================
+        return minimo > 0 && existencia <= minimo;
+    });
+}
 
-    async function cargarMovimientosEconomia() {
-        try {
-            const mes = obtenerMesActual();
+function actualizarAlerta(
+    cantidad,
+    elementoAlerta,
+    elementoCantidad,
+    elementoTexto,
+    nombreSingular,
+    nombrePlural
+) {
+    if (!elementoAlerta) return;
 
-            const movimientos = await consultarAPI(
-                `${API.economia}/movimientos?mes=${encodeURIComponent(mes)}`
-            );
+    mostrarValor(elementoCantidad, cantidad);
 
-            if (!Array.isArray(movimientos)) {
-                throw new Error("La respuesta de economía no es válida.");
-            }
-
-            let ingresos = 0;
-            let gastos = 0;
-
-            movimientos.forEach(movimiento => {
-                const valor = Number(movimiento.amount) || 0;
-
-                if (movimiento.type_concept === "IN") {
-                    ingresos += valor;
-                }
-
-                if (movimiento.type_concept === "OUT") {
-                    gastos += valor;
-                }
-            });
-
-            elementos.ingresosMes.textContent =
-                formatearMoneda(ingresos);
-
-            elementos.gastosMes.textContent =
-                formatearMoneda(gastos);
-
-        } catch (error) {
-            mostrarError("economía", error);
-
-            elementos.ingresosMes.textContent = "—";
-            elementos.gastosMes.textContent = "—";
-        }
+    if (cantidad === 1) {
+        mostrarValor(
+            elementoTexto,
+            `${nombreSingular} requiere revisión.`
+        );
+    } else {
+        mostrarValor(
+            elementoTexto,
+            `${nombrePlural} requieren revisión.`
+        );
     }
 
+    elementoAlerta.classList.toggle("d-none", cantidad === 0);
+}
 
-    // =====================================================
-    // 6. CLIENTES CON DEUDA Y FACTURAS PENDIENTES
-    // GET /api/cobranza
-    // =====================================================
+// =====================================================
+// PRODUCTOS CON BAJO STOCK
+// =====================================================
 
-    async function cargarCobranza() {
-        try {
-            const deudas = await consultarAPI(API.cobranza);
+async function cargarProductosBajoStock() {
+    try {
+        const productos = await consultarAPI(API.productos);
 
-            if (!Array.isArray(deudas)) {
-                throw new Error("La respuesta de cobranza no es válida.");
-            }
+        const productosBajos = contarRegistrosBajoStock(productos);
 
-            const facturasPendientes = deudas.filter(factura =>
-                Number(factura.saldo) > 0
-            );
+        actualizarAlerta(
+            productosBajos.length,
+            elementos.alertaProductos,
+            elementos.cantidadProductosBajos,
+            elementos.textoProductosBajos,
+            "producto",
+            "productos"
+        );
 
-            const clientesConDeuda = new Set(
-                facturasPendientes.map(factura =>
-                    Number(factura.id_cliente)
-                )
-            );
+        return true;
 
-            elementos.clientesDeuda.textContent =
-                clientesConDeuda.size;
+    } catch (error) {
+        mostrarError("alertas de productos", error);
 
-            actualizarTextoAlerta(
-                elementos.alertaCobranza,
-                elementos.cantidadFacturas,
-                elementos.textoFacturas,
-                facturasPendientes.length,
-                "factura",
-                "facturas",
-                "tienen saldos pendientes de pago."
-            );
+        mostrarValor(elementos.cantidadProductosBajos, "—");
+        mostrarValor(
+            elementos.textoProductosBajos,
+            "No fue posible consultar los productos."
+        );
 
-        } catch (error) {
-            mostrarError("cobranza", error);
-
-            elementos.clientesDeuda.textContent = "—";
-
-            // No mostrar cero si no se pudo consultar la información.
-            elementos.alertaCobranza?.classList.add("d-none");
+        if (elementos.alertaProductos) {
+            elementos.alertaProductos.classList.remove("d-none");
         }
+
+        return false;
     }
+}
 
+// =====================================================
+// INSUMOS CON BAJO STOCK
+// =====================================================
 
-    // =====================================================
-    // 7. INVENTARIO BAJO
-    // GET /api/inventario/productos
-    // GET /api/inventario/movimientos
-    // =====================================================
+async function cargarInsumosBajoStock() {
+    try {
+        const insumos = await consultarAPI(API.insumos);
 
-    async function cargarInventarioBajo() {
-        try {
-            const [productos, movimientos] = await Promise.all([
-                consultarAPI(`${API.inventario}/productos`),
-                consultarAPI(`${API.inventario}/movimientos`)
-            ]);
+        const insumosBajos = contarRegistrosBajoStock(insumos);
 
-            if (!Array.isArray(productos) || !Array.isArray(movimientos)) {
-                throw new Error("La respuesta de inventario no es válida.");
-            }
+        actualizarAlerta(
+            insumosBajos.length,
+            elementos.alertaInsumos,
+            elementos.cantidadInsumosBajos,
+            elementos.textoInsumosBajos,
+            "insumo",
+            "insumos"
+        );
 
-            // Calcular las existencias actuales de cada producto.
-            const existencias = new Map();
+        return true;
 
-            movimientos.forEach(movimiento => {
-                const idProducto = Number(movimiento.id_prod);
+    } catch (error) {
+        mostrarError("alertas de insumos", error);
 
-                const entradas =
-                    Number(movimiento.input_inv) || 0;
+        mostrarValor(elementos.cantidadInsumosBajos, "—");
+        mostrarValor(
+            elementos.textoInsumosBajos,
+            "No fue posible consultar los insumos."
+        );
 
-                const salidas =
-                    Number(movimiento.output_inv) || 0;
-
-                const stockActual = existencias.get(idProducto) || 0;
-
-                existencias.set(
-                    idProducto,
-                    stockActual + entradas - salidas
-                );
-            });
-
-            // Comparar existencia actual contra el mínimo establecido.
-            const productosBajoMinimo = productos.filter(producto => {
-                const idProducto = Number(producto.id_prod);
-
-                const stockActual = existencias.get(idProducto) || 0;
-
-                const stockMinimo = Number(producto.min_stock) || 0;
-
-                return stockActual < stockMinimo;
-            });
-
-            actualizarTextoAlerta(
-                elementos.alertaInventario,
-                elementos.cantidadInventario,
-                elementos.textoInventario,
-                productosBajoMinimo.length,
-                "materia prima",
-                "materias primas",
-                "tienen existencias por debajo del mínimo establecido."
-            );
-
-        } catch (error) {
-            mostrarError("inventario", error);
-
-            // No mostrar cero si no se pudo consultar la información.
-            elementos.alertaInventario?.classList.add("d-none");
+        if (elementos.alertaInsumos) {
+            elementos.alertaInsumos.classList.remove("d-none");
         }
+
+        return false;
     }
+}
 
+// =====================================================
+// INVENTARIO: MENSAJE SIN ALERTAS
+// =====================================================
 
-    // =====================================================
-    // 8. INICIALIZAR DASHBOARD
-    // =====================================================
-
-    await Promise.all([
-        cargarPedidosHoy(),
-        cargarMovimientosEconomia(),
-        cargarCobranza(),
-        cargarInventarioBajo()
+async function cargarAlertasInventario() {
+    const resultados = await Promise.all([
+        cargarProductosBajoStock(),
+        cargarInsumosBajoStock()
     ]);
 
-});
+    const consultasCorrectas = resultados.every(resultado => resultado);
 
+    if (!elementos.inventarioSinAlertas) return;
+
+    const hayAlertas =
+        !elementos.alertaProductos?.classList.contains("d-none") ||
+        !elementos.alertaInsumos?.classList.contains("d-none");
+
+    elementos.inventarioSinAlertas.classList.toggle(
+        "d-none",
+        !consultasCorrectas || hayAlertas
+    );
+}
+
+// =====================================================
+// INICIALIZACIÓN DEL DASHBOARD
+// =====================================================
+
+async function cargarDashboard() {
+    cargarFechaDashboard();
+
+    await Promise.all([
+        cargarVentas(),
+        cargarProductosActivos(),
+        cargarCaja(),
+        cargarAlertasInventario()
+    ]);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    cargarDashboard();
+});

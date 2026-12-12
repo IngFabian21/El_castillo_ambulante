@@ -1,2211 +1,1709 @@
-/* =========================================================
-   ESTADO LOCAL DEL MODULO PEDIDOS
-   Los datos se alimentan exclusivamente desde la API/MySQL.
-   No depende de datosFicticios.js.
-   ========================================================= */
 
-window.PedidosStore = {
-  pedidos: [],
-  detalles: [],
-  clientes: [],
-  referencias: [],
+/* ==========================================================
+   VENTAS - EL CASTILLO
 
-  obtenerPedido(id) {
-    return this.pedidos.find((p) => Number(p.id) === Number(id));
-  },
+   Tablas:
+   - sales
+   - sale_details
+   - products
+   - zones
+   - payment_methods
 
-  obtenerDetallesPedido(idPedido) {
-    return this.detalles.filter((d) => Number(d.id_order) === Number(idPedido));
-  },
+   IMPORTANTE:
+   El backend debe registrar cada venta mediante una
+   transacción MySQL y descontar automáticamente el inventario.
+   El frontend nunca modifica directamente las existencias.
+   ========================================================== */
 
-  obtenerReferencia(id) {
-    return this.referencias.find((r) => Number(r.id) === Number(id));
-  },
+document.addEventListener("DOMContentLoaded", () => {
 
-  nombreCliente(id) {
-    const cliente = this.clientes.find((c) => Number(c.id) === Number(id));
-    return cliente ? cliente.name_ctl : "Cliente no encontrado";
-  },
+    "use strict";
 
-  calcularTotalPedido(idPedido) {
-    return this.obtenerDetallesPedido(idPedido).reduce((total, detalle) => {
-      const referencia = this.obtenerReferencia(detalle.id_reference);
-      const precio = Number(detalle.unit_price ?? referencia?.price ?? 0);
-      return total + (Number(detalle.lot) || 0) * precio;
-    }, 0);
-  },
+    // =====================================================
+    // 1. CONFIGURACIÓN
+    // =====================================================
 
-  formatoCOP(valor) {
-    return new Intl.NumberFormat("es-CO", {
-      style: "currency",
-      currency: "COP",
-      maximumFractionDigits: 0,
-    }).format(Number(valor) || 0);
-  },
-};
+    const API_VENTAS = "http://localhost:3000/api/ventas";
+    const API_INVENTARIO = "http://localhost:3000/api/inventario";
+    const API_CONFIGURACION = "http://localhost:3000/api/configuracion";
 
-/* =========================================================
-   API DE REFERENCIAS
-   Fuente única de referencias para todo pedidos.js
-   ========================================================= */
+    let VENTAS = [];
+    let PRODUCTOS = [];
+    let ZONAS = [];
+    let METODOS_PAGO = [];
 
-window.ReferenciasAPI = (function () {
-  const API_URL = "http://localhost:3000/api/referencias";
+    let graficoZonas = null;
+    let graficoProductos = null;
 
-  let referencias = [];
-  let cargadas = false;
-  let solicitudCarga = null;
+    const $ = id => document.getElementById(id);
 
-  async function solicitar(ruta = "", opciones = {}) {
-    const token = Auth.obtenerToken();
+    const elementos = {
+        // Modal nueva venta
+        modalAddVenta: $("modalAddVenta"),
+        fechaVenta: $("fechaVenta"),
+        medioPagoVenta: $("medioPagoVenta"),
+        btnAgregarProductoVenta: $("btnAgregarProductoVenta"),
+        contenedorProductosVenta: $("contenedorProductosVenta"),
+        totalVenta: $("totalVenta"),
+        mensajeVenta: $("mensajeVenta"),
+        btnConfirmarVenta: $("btnConfirmarVenta"),
 
-    if (!token) {
-      throw new Error("La sesión ha expirado. Inicia sesión nuevamente.");
-    }
+        // Consulta
+        filtroFecha: $("filtroFecha"),
+        filtroMedioPago: $("filtroMedioPago"),
+        limpiarFiltros: $("limpiarFiltros"),
+        cuerpoTablaVentas: $("cuerpoTablaVentas"),
 
-    const respuesta = await fetch(`${API_URL}${ruta}`, {
-      ...opciones,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-        ...(opciones.headers || {}),
-      },
-    });
+        // Detalle
+        informacionVenta: $("informacionVenta"),
+        detalleProductosVenta: $("detalleProductosVenta"),
+        totalDetalleVenta: $("totalDetalleVenta"),
 
-    const resultado = await respuesta.json();
+        // Estadísticas
+        filtroAnioVentas: $("filtroAnioVentas"),
+        estadisticasVentasZona: $("estadisticasVentasZona"),
+        estadisticasVentasProducto: $("estadisticasVentasProducto"),
+        encabezadoResumenFinanciero: $("encabezadoResumenFinanciero"),
+        tablaResumenFinanciero: $("tablaResumenFinanciero"),
 
-    if (!respuesta.ok) {
-      throw new Error(
-        resultado.mensaje ||
-          resultado.error ||
-          "No se pudo completar la operación.",
-      );
-    }
+        // PDF
+        fechaGenerarVenta: $("fechaGenerarVenta"),
+        btnGenerarPDF: $("btnGenerarPDF"),
+        mensajeReporte: $("mensajeReporte"),
+        visorPDF: $("visorPDF")
+    };
 
-    return resultado;
-  }
+    const requeridos = Object.entries(elementos)
+        .filter(([clave, elemento]) => !elemento)
+        .map(([clave]) => clave);
 
-  async function cargar(forzar = false) {
-    if (cargadas && !forzar) {
-      return referencias;
-    }
-
-    if (solicitudCarga && !forzar) {
-      return solicitudCarga;
-    }
-
-    solicitudCarga = (async function () {
-      try {
-        const resultado = await solicitar();
-
-        referencias = Array.isArray(resultado)
-          ? resultado
-          : resultado.referencias || resultado.datos || resultado.data || [];
-
-        PedidosStore.referencias.splice(
-          0,
-          PedidosStore.referencias.length,
-          ...referencias,
+    if (requeridos.length) {
+        console.error(
+            "Ventas: faltan elementos HTML:",
+            requeridos
         );
 
-        cargadas = true;
-
-        return referencias;
-      } finally {
-        solicitudCarga = null;
-      }
-    })();
-
-    return solicitudCarga;
-  }
-
-  function obtener(id) {
-    return referencias.find(
-      (referencia) => Number(referencia.id) === Number(id),
-    );
-  }
-
-  function listar() {
-    return [...referencias];
-  }
-
-  function notificar() {
-    document.dispatchEvent(new Event("referencias:actualizadas"));
-  }
-
-  async function crear(datos) {
-    const resultado = await solicitar("", {
-      method: "POST",
-      body: JSON.stringify(datos),
-    });
-
-    await cargar(true);
-    notificar();
-
-    return resultado;
-  }
-
-  async function actualizar(id, datos) {
-    const resultado = await solicitar(`/${id}`, {
-      method: "PUT",
-      body: JSON.stringify(datos),
-    });
-
-    await cargar(true);
-    notificar();
-
-    return resultado;
-  }
-
-  return {
-    cargar,
-    obtener,
-    listar,
-    crear,
-    actualizar,
-  };
-})();
-
-/* =========================================================
-   API DE PEDIDOS
-   ========================================================= */
-
-window.PedidosAPI = (function () {
-  const API_URL = "http://localhost:3000/api/pedidos";
-  const CLIENTES_URL = "http://localhost:3000/api/clientes";
-
-  async function solicitar(url, ruta = "", opciones = {}) {
-    const token = Auth.obtenerToken();
-
-    if (!token) {
-      throw new Error("La sesión ha expirado. Inicia sesión nuevamente.");
+        return;
     }
 
-    const respuesta = await fetch(`${url}${ruta}`, {
-      ...opciones,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-        ...(opciones.headers || {}),
-      },
-    });
+    // =====================================================
+    // 2. FUNCIONES GENERALES
+    // =====================================================
 
-    const resultado = await respuesta.json();
+    function numero(valor) {
+        const resultado = Number(valor);
 
-    if (!respuesta.ok) {
-      throw new Error(
-        resultado.mensaje ||
-          resultado.error ||
-          "No se pudo completar la operación.",
+        return Number.isFinite(resultado) ? resultado : 0;
+    }
+
+    function formatoCOP(valor) {
+        return new Intl.NumberFormat("es-CO", {
+            style: "currency",
+            currency: "COP",
+            maximumFractionDigits: 0
+        }).format(numero(valor));
+    }
+
+    function fechaLocal() {
+        const hoy = new Date();
+
+        return new Date(
+            hoy.getTime() - hoy.getTimezoneOffset() * 60000
+        ).toISOString().slice(0, 10);
+    }
+
+    function obtenerFecha(fecha) {
+        return fecha ? String(fecha).slice(0, 10) : "";
+    }
+
+    function formatearFecha(fecha) {
+        const texto = obtenerFecha(fecha);
+
+        if (!texto) return "";
+
+        const [anio, mes, dia] = texto.split("-");
+
+        return `${dia}/${mes}/${anio}`;
+    }
+
+    function escaparHTML(valor) {
+        return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[caracter]);
+    }
+
+    function mostrarMensaje(elemento, texto, tipo = "danger") {
+        elemento.textContent = texto;
+        elemento.className = `mt-2 text-${tipo}`;
+    }
+
+    function obtenerLista(resultado, propiedades = []) {
+        if (Array.isArray(resultado)) {
+            return resultado;
+        }
+
+        for (const propiedad of propiedades) {
+            if (Array.isArray(resultado?.[propiedad])) {
+                return resultado[propiedad];
+            }
+        }
+
+        return [];
+    }
+
+    // =====================================================
+    // 3. COMUNICACIÓN CON LA API
+    // =====================================================
+
+    async function consultarAPI(base, ruta = "", opciones = {}) {
+
+        const token = Auth.obtenerToken();
+
+        if (!token) {
+            throw new Error(
+                "No hay una sesión activa. Inicia sesión nuevamente."
+            );
+        }
+
+        const respuesta = await fetch(`${base}${ruta}`, {
+            ...opciones,
+
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+                ...opciones.headers
+            }
+        });
+
+        const datos = await respuesta.json().catch(() => ({}));
+
+        if (!respuesta.ok) {
+            throw new Error(
+                datos.mensaje ||
+                datos.error ||
+                "Error al comunicarse con el servidor."
+            );
+        }
+
+        return datos;
+    }
+
+    function apiVentas(ruta = "", opciones = {}) {
+        return consultarAPI(API_VENTAS, ruta, opciones);
+    }
+
+    function apiInventario(ruta = "", opciones = {}) {
+        return consultarAPI(API_INVENTARIO, ruta, opciones);
+    }
+
+    function apiConfiguracion(ruta = "", opciones = {}) {
+        return consultarAPI(API_CONFIGURACION, ruta, opciones);
+    }
+
+    // =====================================================
+    // 4. NORMALIZAR INFORMACIÓN
+    // =====================================================
+
+    function idProducto(producto) {
+        return Number(producto.id_prod);
+    }
+
+    function nombreProducto(producto) {
+        return producto.name_prod || "Producto sin nombre";
+    }
+
+    function precioProducto(producto) {
+        return numero(producto.sale_price);
+    }
+
+    function existenciaProducto(producto) {
+        return numero(producto.stock_current);
+    }
+
+    function obtenerProducto(id) {
+        return PRODUCTOS.find(
+            producto => idProducto(producto) === Number(id)
+        );
+    }
+
+    function nombreZona(producto) {
+        if (producto.zone_name || producto.name_zone) {
+            return producto.zone_name || producto.name_zone;
+        }
+
+        const zona = ZONAS.find(
+            elemento => Number(elemento.id_zone) === Number(producto.id_zone)
+        );
+
+        return zona?.name_zone || "Sin zona";
+    }
+    function nombreMedioPago(metodo) {
+      return (
+        metodo.name_payment ||
+        metodo.name_payment_method ||
+        metodo.name_method ||
+        metodo.payment_method ||
+        metodo.name_pay ||
+        metodo.nombre ||
+        "Medio de pago"
       );
     }
 
-    return resultado;
-  }
+    function metodoPagoActivo(metodo) {
+      const estado = String(
+        metodo.status_payment ??
+          metodo.status_payment_method ??
+          metodo.status_method ??
+          metodo.status_pay ??
+          metodo.status ??
+          "",
+      ).toUpperCase();
 
-  function obtenerLista(resultado, propiedades) {
-    if (Array.isArray(resultado)) return resultado;
-
-    for (const propiedad of propiedades) {
-      if (Array.isArray(resultado?.[propiedad])) {
-        return resultado[propiedad];
-      }
+      return estado === "AC";
     }
 
-    return [];
-  }
+    function idMedioPago(metodo) {
+        return Number(
+            metodo.id_payment_method ??
+            metodo.id_method ??
+            metodo.id
+        );
+    }
 
-  async function cargar() {
-    const [resultadoPedidos, resultadoClientes] = await Promise.all([
-      solicitar(API_URL),
-      solicitar(CLIENTES_URL),
-    ]);
+    function metodoPagoActivo(metodo) {
+        const estado =
+            metodo.status_payment_method ??
+            metodo.status_method ??
+            metodo.status_pay ??
+            metodo.status ??
+            "AC";
 
-    const pedidos = obtenerLista(resultadoPedidos, [
-      "pedidos",
-      "datos",
-      "data",
-    ]);
+        return estado === "AC";
+    }
 
-    const clientes = obtenerLista(resultadoClientes, [
-      "clientes",
-      "datos",
-      "data",
-    ]);
+    function nombreMetodoVenta(venta) {
+      const metodo = METODOS_PAGO.find(
+        (elemento) => idMedioPago(elemento) === Number(venta.id_payment_method),
+      );
 
-    const referencias = await ReferenciasAPI.cargar(true);
+      return (
+        venta.payment_method_snapshot ||
+        venta.payment_method_name ||
+        venta.name_payment ||
+        venta.name_payment_method ||
+        venta.name_method ||
+        nombreMedioPago(metodo || {}) ||
+        "No especificado"
+      );
+    }
 
-    // Reemplazar el estado del módulo con los datos reales de MySQL.
-    PedidosStore.pedidos.length = 0;
-    PedidosStore.detalles.length = 0;
-    PedidosStore.clientes.length = 0;
-    PedidosStore.referencias.length = 0;
+    function detallesVenta(venta) {
+        return Array.isArray(venta.detalles)
+            ? venta.detalles
+            : Array.isArray(venta.details)
+                ? venta.details
+                : [];
+    }
 
-    PedidosStore.clientes.push(...clientes);
-    PedidosStore.referencias.push(...referencias);
+    function idVenta(venta) {
+        return Number(venta.id_sale ?? venta.id);
+    }
 
-    pedidos.forEach((pedido) => {
-      const pedidoNormalizado = {
-        ...pedido,
-        id: Number(pedido.id),
-        id_cliente: Number(pedido.id_cliente),
-        date_ord: String(pedido.date_ord).substring(0, 10),
-      };
+    function fechaVenta(venta) {
+        return obtenerFecha(venta.date_sale);
+    }
 
-      PedidosStore.pedidos.push(pedidoNormalizado);
+    function totalVentaRegistrada(venta) {
+        if (venta.total_sale !== undefined) {
+            return numero(venta.total_sale);
+        }
 
-      (pedido.detalles || []).forEach((detalle) => {
-        PedidosStore.detalles.push({
-          ...detalle,
-          id_order: Number(pedido.id),
-          id_reference: Number(detalle.id_reference),
-          lot: Number(detalle.lot),
-          unit_price: Number(detalle.unit_price),
-        });
-      });
-    });
+        return detallesVenta(venta).reduce(
+            (total, detalle) => total + numero(detalle.subtotal),
+            0
+        );
+    }
 
-    document.dispatchEvent(new Event("pedidos:actualizados"));
+    function ventaAnulada(venta) {
+        const estado = String(venta.status_sale ?? "").toUpperCase();
 
-    return pedidos;
-  }
+        return [
+            "AN",
+            "ANULADA",
+            "ANULADO",
+            "CANCELADA",
+            "CANCELADO",
+            "IN"
+        ].includes(estado);
+    }
 
-  async function crear(datos) {
-    return await solicitar(API_URL, "", {
-      method: "POST",
-      body: JSON.stringify(datos),
-    });
-  }
+    function ventasValidas() {
+        return VENTAS.filter(venta => !ventaAnulada(venta));
+    }
 
-  async function actualizar(id, datos) {
-    return await solicitar(API_URL, `/${id}`, {
-      method: "PUT",
-      body: JSON.stringify(datos),
-    });
-  }
+    // =====================================================
+    // 5. CARGAR DATOS DESDE MYSQL
+    // =====================================================
 
-  async function eliminar(id) {
-    return await solicitar(API_URL, `/${id}`, {
-      method: "DELETE",
-    });
-  }
+    async function cargarDatosDesdeBD() {
 
-  return {
-    cargar,
-    crear,
-    actualizar,
-    eliminar,
-  };
-})();
+        const [
+            resultadoVentas,
+            resultadoProductos,
+            resultadoZonas,
+            resultadoMetodos
+        ] = await Promise.all([
 
-/* filtros y tabla pedidos incluido modal de detalles pedido*/
-document.addEventListener("DOMContentLoaded", function () {
-  const filtroFecha = document.getElementById("filtroFecha");
-  const filtroCliente = document.getElementById("filtroCliente");
-  const limpiarFiltros = document.getElementById("limpiarFiltros");
+            apiVentas(),
 
-  const cuerpoTablaPedidos = document.getElementById("cuerpoTablaPedidos");
+            apiInventario("/productos"),
 
-  const detalleReferenciasPedido = document.getElementById(
-    "detalleReferenciasPedido",
-  );
+            apiConfiguracion("/zonas"),
 
-  const informacionPedido = document.getElementById("informacionPedido");
+            apiConfiguracion("/metodos-pago")
 
-  // Cargar los clientes en el select desde la API.
-  function cargarClientes() {
-    filtroCliente.innerHTML = `
-            <option value="">Todos los clientes</option>
+        ]);
+
+        VENTAS = obtenerLista(resultadoVentas, [
+            "ventas",
+            "datos",
+            "data"
+        ]);
+
+        PRODUCTOS = obtenerLista(resultadoProductos, [
+            "productos",
+            "datos",
+            "data"
+        ]);
+
+        ZONAS = obtenerLista(resultadoZonas, [
+            "zonas",
+            "datos",
+            "data"
+        ]);
+
+        METODOS_PAGO = obtenerLista(resultadoMetodos, [
+            "metodos",
+            "metodosPago",
+            "metodos_pago",
+            "datos",
+            "data"
+        ]);
+        // Normalizar detalles de cada venta.
+        VENTAS = VENTAS.map(venta => ({
+            ...venta,
+            detalles: detallesVenta(venta)
+        }));
+    }
+
+    // =====================================================
+    // 6. CARGAR MEDIOS DE PAGO
+    // =====================================================
+
+    function cargarMediosPago() {
+
+        const selectNuevo = elementos.medioPagoVenta;
+        const selectFiltro = elementos.filtroMedioPago;
+
+        const valorNuevo = selectNuevo.value;
+        const valorFiltro = selectFiltro.value;
+
+        selectNuevo.innerHTML = `
+            <option value="">Seleccione un medio de pago</option>
         `;
 
-    PedidosStore.clientes.forEach(function (cliente) {
-      const opcion = document.createElement("option");
+        selectFiltro.innerHTML = `
+            <option value="">Todos los medios de pago</option>
+        `;
 
-      opcion.value = cliente.id;
-      opcion.textContent = cliente.name_ctl;
+        METODOS_PAGO
+            .filter(metodoPagoActivo)
+            .forEach(metodo => {
 
-      filtroCliente.appendChild(opcion);
-    });
-  }
+                const id = idMedioPago(metodo);
+                const nombre = nombreMedioPago(metodo);
 
-  // Convertir la fecha YYYY-MM-DD a DD-MM-YYYY.
-  function formatearFecha(fecha) {
-    if (!fecha) return "";
+                const opcionNuevo = document.createElement("option");
 
-    const partes = fecha.split("-");
+                opcionNuevo.value = id;
+                opcionNuevo.textContent = nombre;
 
-    return `${partes[2]}-${partes[1]}-${partes[0]}`;
-  }
+                selectNuevo.appendChild(opcionNuevo);
 
-  // Contar las referencias distintas de un pedido.
-  function contarReferencias(idPedido) {
-    return PedidosStore.obtenerDetallesPedido(idPedido).length;
-  }
+                const opcionFiltro = document.createElement("option");
 
-  // Dibujar la tabla principal.
-  function mostrarPedidos(listaPedidos) {
-    cuerpoTablaPedidos.innerHTML = "";
+                opcionFiltro.value = id;
+                opcionFiltro.textContent = nombre;
 
-    if (listaPedidos.length === 0) {
-      cuerpoTablaPedidos.innerHTML = `
+                selectFiltro.appendChild(opcionFiltro);
+            });
+
+        selectNuevo.value = valorNuevo;
+        selectFiltro.value = valorFiltro;
+    }
+
+    // =====================================================
+    // 7. PRODUCTOS DISPONIBLES PARA VENDER
+    // =====================================================
+
+    function productosDisponibles() {
+        return PRODUCTOS.filter(producto =>
+            producto.status_prod === "AC" &&
+            existenciaProducto(producto) > 0
+        );
+    }
+
+    function crearFilaProducto() {
+
+        const disponibles = productosDisponibles();
+
+        if (!disponibles.length) {
+            mostrarMensaje(
+                elementos.mensajeVenta,
+                "No hay productos activos con existencias disponibles."
+            );
+
+            return;
+        }
+
+        const fila = document.createElement("div");
+
+        fila.className = "row g-2 align-items-end border-bottom py-3 filaProductoVenta";
+
+        fila.innerHTML = `
+
+            <div class="col-md-4">
+
+                <label class="form-label textSecondary fw-semibold">
+                    Producto
+                </label>
+
+                <select class="form-select selectorProductoVenta">
+
+                    <option value="">
+                        Seleccione un producto
+                    </option>
+
+                </select>
+
+                <small class="textSecondary zonaProductoVenta"></small>
+
+            </div>
+
+            <div class="col-md-2">
+
+                <label class="form-label textSecondary fw-semibold">
+                    Existencia
+                </label>
+
+                <input type="text"
+                    class="form-control existenciaProductoVenta"
+                    value="0"
+                    disabled>
+
+            </div>
+
+            <div class="col-md-2">
+
+                <label class="form-label textSecondary fw-semibold">
+                    Cantidad
+                </label>
+
+                <input type="number"
+                    class="form-control cantidadProductoVenta"
+                    min="1"
+                    step="1"
+                    value="1">
+
+            </div>
+
+            <div class="col-md-2">
+
+                <label class="form-label textSecondary fw-semibold">
+                    Precio unitario
+                </label>
+
+                <input type="text"
+                    class="form-control precioProductoVenta"
+                    value="$0"
+                    disabled>
+
+            </div>
+
+            <div class="col-md-2">
+
+                <label class="form-label textSecondary fw-semibold">
+                    Subtotal
+                </label>
+
+                <input type="text"
+                    class="form-control subtotalProductoVenta"
+                    value="$0"
+                    disabled>
+
+            </div>
+
+            <div class="col-12 text-end">
+
+                <button type="button"
+                    class="btn btn-outline-danger btn-sm eliminarProductoVenta">
+
+                    <i class="bi bi-trash"></i>
+                    Quitar producto
+
+                </button>
+
+            </div>
+        `;
+
+        const selector = fila.querySelector(".selectorProductoVenta");
+        const cantidad = fila.querySelector(".cantidadProductoVenta");
+
+        disponibles.forEach(producto => {
+
+            const opcion = document.createElement("option");
+
+            opcion.value = idProducto(producto);
+
+            opcion.textContent =
+                `${nombreProducto(producto)} — ${formatoCOP(precioProducto(producto))}`;
+
+            selector.appendChild(opcion);
+        });
+
+        selector.addEventListener("change", () => {
+            actualizarFilaProducto(fila);
+            actualizarTotalVenta();
+        });
+
+        cantidad.addEventListener("input", () => {
+            actualizarFilaProducto(fila);
+            actualizarTotalVenta();
+        });
+
+        fila.querySelector(".eliminarProductoVenta")
+            .addEventListener("click", () => {
+
+                fila.remove();
+
+                actualizarTotalVenta();
+            });
+
+        elementos.contenedorProductosVenta.appendChild(fila);
+    }
+
+    function actualizarFilaProducto(fila) {
+
+        const id = Number(
+            fila.querySelector(".selectorProductoVenta").value
+        );
+
+        const cantidad = Number(
+            fila.querySelector(".cantidadProductoVenta").value
+        );
+
+        const producto = obtenerProducto(id);
+
+        const existencia = producto
+            ? existenciaProducto(producto)
+            : 0;
+
+        const precio = producto
+            ? precioProducto(producto)
+            : 0;
+
+        const cantidadValida =
+            Number.isInteger(cantidad) &&
+            cantidad > 0 &&
+            cantidad <= existencia;
+
+        const subtotal = cantidadValida
+            ? cantidad * precio
+            : 0;
+
+        fila.querySelector(".existenciaProductoVenta").value =
+            existencia;
+
+        fila.querySelector(".precioProductoVenta").value =
+            formatoCOP(precio);
+
+        fila.querySelector(".subtotalProductoVenta").value =
+            formatoCOP(subtotal);
+
+        fila.querySelector(".zonaProductoVenta").textContent =
+            producto ? `Zona: ${nombreZona(producto)}` : "";
+
+        return {
+            producto,
+            cantidad,
+            precio,
+            subtotal,
+            cantidadValida
+        };
+    }
+
+    function actualizarTotalVenta() {
+
+        let total = 0;
+
+        elementos.contenedorProductosVenta
+            .querySelectorAll(".filaProductoVenta")
+            .forEach(fila => {
+
+                const datos = actualizarFilaProducto(fila);
+
+                total += datos.subtotal;
+            });
+
+        elementos.totalVenta.textContent = formatoCOP(total);
+    }
+
+    // =====================================================
+    // 8. REGISTRAR NUEVA VENTA
+    // =====================================================
+
+    function prepararDetallesVenta() {
+
+        const filas = [
+            ...elementos.contenedorProductosVenta
+                .querySelectorAll(".filaProductoVenta")
+        ];
+
+        if (!filas.length) {
+            throw new Error("Agrega al menos un producto a la venta.");
+        }
+
+        const detalles = [];
+        const productosRepetidos = new Set();
+
+        for (const fila of filas) {
+
+            const datos = actualizarFilaProducto(fila);
+
+            if (!datos.producto) {
+                throw new Error("Selecciona un producto en cada fila.");
+            }
+
+            if (
+                !Number.isInteger(datos.cantidad) ||
+                datos.cantidad <= 0
+            ) {
+                throw new Error("Ingresa una cantidad válida.");
+            }
+
+            if (datos.cantidad > existenciaProducto(datos.producto)) {
+                throw new Error(
+                    `No hay suficientes existencias de ${nombreProducto(datos.producto)}.`
+                );
+            }
+
+            if (datos.precio <= 0) {
+                throw new Error(
+                    `El producto ${nombreProducto(datos.producto)} no tiene un precio de venta válido.`
+                );
+            }
+
+            const id = idProducto(datos.producto);
+
+            if (productosRepetidos.has(id)) {
+                throw new Error(
+                    "No repitas productos. Modifica la cantidad en la fila existente."
+                );
+            }
+
+            productosRepetidos.add(id);
+
+            detalles.push({
+                id_prod: id,
+                quantity: datos.cantidad,
+                unit_sale_price: datos.precio
+            });
+        }
+
+        return detalles;
+    }
+
+    async function confirmarVenta() {
+
+        const fecha = elementos.fechaVenta.value;
+        const idMetodoPago = Number(elementos.medioPagoVenta.value);
+
+        if (!fecha) {
+            throw new Error("Selecciona la fecha de la venta.");
+        }
+
+        if (fecha > fechaLocal()) {
+            throw new Error("La fecha de venta no puede ser futura.");
+        }
+
+        const metodo = METODOS_PAGO.find(
+            elemento =>
+                idMedioPago(elemento) === idMetodoPago &&
+                metodoPagoActivo(elemento)
+        );
+
+        if (!metodo) {
+            throw new Error("Selecciona un medio de pago activo.");
+        }
+
+        const detalles = prepararDetallesVenta();
+
+        const total = detalles.reduce(
+            (suma, detalle) =>
+                suma + detalle.quantity * detalle.unit_sale_price,
+            0
+        );
+
+        if (total <= 0) {
+            throw new Error("El total de la venta debe ser mayor que cero.");
+        }
+
+        const datos = {
+            date_sale: fecha,
+            id_payment_method: idMetodoPago,
+            detalles
+        };
+
+        elementos.btnConfirmarVenta.disabled = true;
+
+        mostrarMensaje(
+            elementos.mensajeVenta,
+            "Registrando venta...",
+            "secondary"
+        );
+
+        try {
+
+            await apiVentas("", {
+                method: "POST",
+                body: JSON.stringify(datos)
+            });
+
+            // El servidor debe haber guardado la venta y descontado
+            // el inventario dentro de una transacción MySQL.
+            await cargarDatosDesdeBD();
+
+            cargarMediosPago();
+
+            mostrarTablaVentas();
+            actualizarEstadisticas();
+
+            limpiarFormularioVenta();
+
+            bootstrap.Modal
+                .getOrCreateInstance(elementos.modalAddVenta)
+                .hide();
+
+            alert(
+                "Venta registrada correctamente. El inventario fue actualizado."
+            );
+
+        } finally {
+
+            elementos.btnConfirmarVenta.disabled = false;
+        }
+    }
+
+    function limpiarFormularioVenta() {
+
+        elementos.fechaVenta.value = fechaLocal();
+
+        elementos.medioPagoVenta.value = "";
+
+        elementos.contenedorProductosVenta.innerHTML = "";
+
+        elementos.totalVenta.textContent = formatoCOP(0);
+
+        elementos.mensajeVenta.textContent = "";
+
+        elementos.mensajeVenta.className = "mt-2";
+    }
+
+    elementos.btnAgregarProductoVenta.addEventListener(
+        "click",
+        crearFilaProducto
+    );
+
+    elementos.btnConfirmarVenta.addEventListener(
+        "click",
+        async () => {
+
+            try {
+
+                await confirmarVenta();
+
+            } catch (error) {
+
+                console.error("Error al registrar venta:", error);
+
+                mostrarMensaje(
+                    elementos.mensajeVenta,
+                    error.message
+                );
+            }
+        }
+    );
+
+    elementos.modalAddVenta.addEventListener(
+        "shown.bs.modal",
+        () => {
+
+            elementos.fechaVenta.value = fechaLocal();
+
+            if (
+                elementos.contenedorProductosVenta.children.length === 0
+            ) {
+                crearFilaProducto();
+            }
+
+        }
+    );
+
+    elementos.modalAddVenta.addEventListener(
+        "hidden.bs.modal",
+        limpiarFormularioVenta
+    );
+
+    // =====================================================
+    // 9. TABLA DE VENTAS
+    // =====================================================
+
+    function mostrarTablaVentas() {
+
+        const fecha = elementos.filtroFecha.value;
+        const medioPago = elementos.filtroMedioPago.value;
+
+        const lista = ventasValidas()
+            .filter(venta => {
+
+                const coincideFecha =
+                    !fecha || fechaVenta(venta) === fecha;
+
+                const coincideMedio =
+                    !medioPago ||
+                    Number(venta.id_payment_method) === Number(medioPago);
+
+                return coincideFecha && coincideMedio;
+            })
+            .sort((a, b) =>
+                fechaVenta(b).localeCompare(fechaVenta(a)) ||
+                idVenta(b) - idVenta(a)
+            );
+
+        elementos.cuerpoTablaVentas.innerHTML = "";
+
+        if (!lista.length) {
+
+            elementos.cuerpoTablaVentas.innerHTML = `
                 <tr>
-                    <td colspan="5" class="text-center">
-                        No se encontraron pedidos.
+                    <td colspan="6" class="text-center textSecondary">
+                        No se encontraron ventas.
                     </td>
                 </tr>
             `;
 
-      return;
-    }
+            return;
+        }
 
-    listaPedidos.forEach(function (pedido) {
-      const cantidadReferencias = contarReferencias(pedido.id);
-      const total = PedidosStore.calcularTotalPedido(pedido.id);
+        lista.forEach(venta => {
 
-      const fila = document.createElement("tr");
+            const detalles = detallesVenta(venta);
 
-      fila.innerHTML = `
+            const cantidadProductos = detalles.reduce(
+                (total, detalle) =>
+                    total + numero(detalle.quantity),
+                0
+            );
+
+            const fila = document.createElement("tr");
+
+            fila.innerHTML = `
+
                 <td>
                     <h6 class="textSecondary fw-semibold">
-                        ${formatearFecha(pedido.date_ord)}
+                        ${formatearFecha(fechaVenta(venta))}
                     </h6>
                 </td>
 
                 <td>
                     <h6 class="textSecondary fw-semibold">
-                        ${PedidosStore.nombreCliente(pedido.id_cliente)}
+                        #${idVenta(venta)}
                     </h6>
                 </td>
 
                 <td>
                     <h6 class="textSecondary fw-semibold">
-                        <a href="#"
-                           data-bs-toggle="modal"
-                           data-bs-target="#modalMostrarPedido"
-                           data-pedido-id="${pedido.id}">
-                            ${cantidadReferencias} refs
-                        </a>
+                        ${cantidadProductos} unidades
                     </h6>
                 </td>
 
                 <td>
                     <h6 class="textSecondary fw-semibold">
-                        ${PedidosStore.formatoCOP(total)}
+                        ${escaparHTML(nombreMetodoVenta(venta))}
                     </h6>
                 </td>
 
                 <td>
                     <h6 class="textSecondary fw-semibold">
-                        <a href="#" class="editarPedido me-2"
-                           data-pedido-id="${pedido.id}"
-                           title="Editar pedido"
-                           aria-label="Editar pedido">
-                            <i class="bi bi-pencil-square"></i>
-                        </a>
-
-                        <a href="#" class="eliminarPedido"
-                           data-pedido-id="${pedido.id}"
-                           title="Eliminar pedido"
-                           aria-label="Eliminar pedido">
-                            <i class="bi bi-trash"></i>
-                        </a>
+                        ${formatoCOP(totalVentaRegistrada(venta))}
                     </h6>
+                </td>
+
+                <td>
+                    <button type="button"
+                        class="btn btn-sm btn-outline-secondary verDetalleVenta"
+                        data-id="${idVenta(venta)}"
+                        title="Ver detalle">
+
+                        <i class="bi bi-eye"></i>
+
+                    </button>
                 </td>
             `;
 
-      cuerpoTablaPedidos.appendChild(fila);
-    });
-  }
+            elementos.cuerpoTablaVentas.appendChild(fila);
+        });
+    }
 
-  // Mostrar el detalle de referencias en el modal.
-  function mostrarDetallePedido(idPedido) {
-    const pedido = PedidosStore.obtenerPedido(Number(idPedido));
+    elementos.filtroFecha.addEventListener(
+        "change",
+        mostrarTablaVentas
+    );
 
-    if (!pedido) return;
+    elementos.filtroMedioPago.addEventListener(
+        "change",
+        mostrarTablaVentas
+    );
 
-    const detalles = PedidosStore.obtenerDetallesPedido(pedido.id);
+    elementos.limpiarFiltros.addEventListener(
+        "click",
+        () => {
 
-    informacionPedido.textContent =
-      `Cliente: ${PedidosStore.nombreCliente(pedido.id_cliente)} | ` +
-      `Fecha: ${formatearFecha(pedido.date_ord)}`;
+            elementos.filtroFecha.value = "";
 
-    detalleReferenciasPedido.innerHTML = "";
+            elementos.filtroMedioPago.value = "";
 
-    if (detalles.length === 0) {
-      detalleReferenciasPedido.innerHTML = `
+            mostrarTablaVentas();
+        }
+    );
+
+    // =====================================================
+    // 10. DETALLE DE UNA VENTA
+    // =====================================================
+
+    function mostrarDetalleVenta(id) {
+
+        const venta = VENTAS.find(
+            elemento => idVenta(elemento) === Number(id)
+        );
+
+        if (!venta) return;
+
+        elementos.informacionVenta.innerHTML = `
+
+            <p>
+                <strong>Venta:</strong>
+                #${idVenta(venta)}
+            </p>
+
+            <p>
+                <strong>Fecha:</strong>
+                ${formatearFecha(fechaVenta(venta))}
+            </p>
+
+            <p>
+                <strong>Medio de pago:</strong>
+                ${escaparHTML(nombreMetodoVenta(venta))}
+            </p>
+
+        `;
+
+        elementos.detalleProductosVenta.innerHTML = "";
+
+        const detalles = detallesVenta(venta);
+
+        if (!detalles.length) {
+
+            elementos.detalleProductosVenta.innerHTML = `
                 <tr>
                     <td colspan="4" class="text-center">
-                        Este pedido no tiene referencias.
+                        Esta venta no tiene productos registrados.
                     </td>
                 </tr>
             `;
 
-      return;
+        } else {
+
+            detalles.forEach(detalle => {
+
+                const nombre =
+                    detalle.product_name_snapshot ||
+                    detalle.name_prod ||
+                    "Producto";
+
+                const cantidad = numero(detalle.quantity);
+
+                const precio = numero(detalle.unit_sale_price);
+
+                const subtotal = detalle.subtotal !== undefined
+                    ? numero(detalle.subtotal)
+                    : cantidad * precio;
+
+                const fila = document.createElement("tr");
+
+                fila.innerHTML = `
+
+                    <td>
+                        ${escaparHTML(nombre)}
+                    </td>
+
+                    <td>
+                        ${cantidad}
+                    </td>
+
+                    <td>
+                        ${formatoCOP(precio)}
+                    </td>
+
+                    <td>
+                        ${formatoCOP(subtotal)}
+                    </td>
+
+                `;
+
+                elementos.detalleProductosVenta.appendChild(fila);
+            });
+        }
+
+        elementos.totalDetalleVenta.textContent =
+            formatoCOP(totalVentaRegistrada(venta));
+
+        bootstrap.Modal
+            .getOrCreateInstance($("modalMostrarVenta"))
+            .show();
     }
 
-    detalles.forEach(function (detalle) {
-      const referencia = PedidosStore.obtenerReferencia(detalle.id_reference);
+    elementos.cuerpoTablaVentas.addEventListener(
+        "click",
+        evento => {
 
-      const fila = document.createElement("tr");
+            const boton = evento.target.closest(".verDetalleVenta");
 
-      fila.innerHTML = `
-                <td>
-                    <h6 class="textSecondary fw-semibold">
-                        ${
-                          referencia
-                            ? referencia.name_ref
-                            : "Referencia no encontrada"
-                        }
-                    </h6>
-                </td>
+            if (!boton) return;
 
-                <td>
-                    <h6 class="textSecondary fw-semibold">
-                        ${detalle.lot}
-                    </h6>
-                </td>
-
-                <td>
-                    <h6 class="textSecondary fw-semibold">
-                        ${PedidosStore.formatoCOP(
-                          Number(
-                            detalle.unit_price ??
-                              (referencia ? referencia.price : 0),
-                          ),
-                        )}
-                    </h6>
-                </td>
-
-                <td>
-                    <h6 class="textSecondary fw-semibold">
-                        ${PedidosStore.formatoCOP(
-                          Number(
-                            detalle.unit_price ??
-                              (referencia ? referencia.price : 0),
-                          ) * Number(detalle.lot || 0),
-                        )}
-                    </h6>
-                </td>
-            `;
-
-      detalleReferenciasPedido.appendChild(fila);
-    });
-  }
-
-  // Buscar por fecha, cliente o ambos.
-  function buscarPedidos() {
-    const fecha = filtroFecha.value;
-    const idCliente = filtroCliente.value;
-
-    const pedidosFiltrados = PedidosStore.pedidos.filter(function (pedido) {
-      const coincideFecha = !fecha || pedido.date_ord === fecha;
-
-      const coincideCliente =
-        !idCliente || pedido.id_cliente === Number(idCliente);
-
-      return coincideFecha && coincideCliente;
-    });
-
-    mostrarPedidos(pedidosFiltrados);
-  }
-
-  // Acciones de la tabla: detalle, edición y eliminación.
-  cuerpoTablaPedidos.addEventListener("click", async function (evento) {
-    const enlace = evento.target.closest("[data-pedido-id]");
-
-    if (!enlace) return;
-
-    evento.preventDefault();
-
-    const idPedido = Number(enlace.dataset.pedidoId);
-
-    if (enlace.classList.contains("editarPedido")) {
-      document.dispatchEvent(
-        new CustomEvent("pedido:editar", {
-          detail: { id: idPedido },
-        }),
-      );
-
-      return;
-    }
-
-    if (enlace.classList.contains("eliminarPedido")) {
-      const pedido = PedidosStore.obtenerPedido(idPedido);
-
-      if (!pedido) return;
-      const hoy = new Date();
-      hoy.setHours(0, 0, 0, 0);
-
-      const fechaPedido = new Date(`${pedido.date_ord}T00:00:00`);
-
-      if (fechaPedido < hoy) {
-        alert("No se pueden eliminar pedidos de fechas anteriores a hoy.");
-        return;
-      }
-
-      if (
-        !confirm(
-          `¿Deseas eliminar el pedido #${idPedido} y todos sus detalles?`,
-        )
-      )
-        return;
-
-      try {
-        await PedidosAPI.eliminar(idPedido);
-
-        await PedidosAPI.cargar();
-
-        alert("Pedido eliminado correctamente.");
-      } catch (error) {
-        alert(error.message);
-      }
-
-      return;
-    }
-
-    if (
-      enlace.hasAttribute("data-bs-toggle") &&
-      enlace.getAttribute("data-bs-target") === "#modalMostrarPedido"
-    ) {
-      mostrarDetallePedido(idPedido);
-    }
-  });
-
-  // Permite refrescar la tabla desde otros bloques del archivo.
-  document.addEventListener("pedidos:actualizados", buscarPedidos);
-
-  // Eventos de los filtros.
-  filtroFecha.addEventListener("change", buscarPedidos);
-  filtroCliente.addEventListener("change", buscarPedidos);
-
-  // Limpiar los filtros.
-  limpiarFiltros.addEventListener("click", function () {
-    filtroFecha.value = "";
-    filtroCliente.value = "";
-
-    buscarPedidos();
-  });
-
-  // Inicializar.
-  (async function () {
-    try {
-      await PedidosAPI.cargar();
-
-      cargarClientes();
-      mostrarPedidos(PedidosStore.pedidos);
-    } catch (error) {
-      console.error("Error al cargar pedidos:", error);
-
-      cuerpoTablaPedidos.innerHTML = `
-            <tr>
-                <td colspan="5" class="text-center text-danger">
-                    No se pudieron cargar los pedidos.
-                </td>
-            </tr>
-        `;
-    }
-  })();
-});
-
-/*modal para agregar un pedido*/
-
-document.addEventListener("DOMContentLoaded", function () {
-  // =========================================
-  // 1. ELEMENTOS DEL HTML
-  // =========================================
-
-  const nCliente = document.getElementById("nCliente");
-  const fechaPedido = document.getElementById("fecha");
-
-  const btnConfirmarCliente = document.getElementById("btnConfirmarCliente");
-
-  const seccionReferencias = document.getElementById("seccionReferencias");
-
-  const contenedorReferencias = document.getElementById(
-    "contenedorReferencias",
-  );
-
-  const btnAgregarReferencia = document.getElementById("btnAgregarReferencia");
-
-  const btnConfirmarPedido = document.getElementById("btnConfirmarPedido");
-
-  const totalPedido = document.getElementById("totalPedido");
-  const mensajePedido = document.getElementById("mensajePedido");
-  const modalElemento = document.getElementById("modalAddPedido");
-
-  if (
-    !nCliente ||
-    !fechaPedido ||
-    !btnConfirmarCliente ||
-    !seccionReferencias ||
-    !contenedorReferencias ||
-    !btnAgregarReferencia ||
-    !btnConfirmarPedido ||
-    !totalPedido ||
-    !mensajePedido ||
-    !modalElemento
-  ) {
-    console.error(
-      "No se encontraron todos los elementos del modal de pedidos.",
+            mostrarDetalleVenta(boton.dataset.id);
+        }
     );
-    return;
-  }
 
-  let clienteConfirmado = false;
+    // =====================================================
+    // 11. ESTADÍSTICAS: AÑOS DISPONIBLES
+    // =====================================================
 
-  const ahora = new Date();
+    function cargarAnios() {
 
-  fechaPedido.min =
-    `${ahora.getFullYear()}-` +
-    `${String(ahora.getMonth() + 1).padStart(2, "0")}-` +
-    `${String(ahora.getDate()).padStart(2, "0")}`;
+        const anioAnterior = elementos.filtroAnioVentas.value;
 
-  // =========================================
-  // 2. MOSTRAR MENSAJES
-  // =========================================
+        const anios = [
+            ...new Set(
+                ventasValidas()
+                    .map(venta => fechaVenta(venta).slice(0, 4))
+                    .filter(anio => /^\d{4}$/.test(anio))
+            )
+        ].sort((a, b) => Number(b) - Number(a));
 
-  function mostrarMensaje(texto, tipo = "danger") {
-    mensajePedido.textContent = texto;
-    mensajePedido.className = `px-3 text-${tipo}`;
-  }
+        const anioActual = String(new Date().getFullYear());
 
-  // =========================================
-  // 3. CARGAR CLIENTES ACTIVOS
-  // =========================================
+        if (!anios.includes(anioActual)) {
+            anios.unshift(anioActual);
+        }
 
-  async function cargarClientesNuevoPedido() {
-    try {
-      const token = Auth.obtenerToken();
+        elementos.filtroAnioVentas.innerHTML = anios
+            .map(anio => `
+                <option value="${anio}">${anio}</option>
+            `)
+            .join("");
 
-      if (!token) {
-        throw new Error("La sesión ha expirado. Inicia sesión nuevamente.");
-      }
+        elementos.filtroAnioVentas.value =
+            anios.includes(anioAnterior)
+                ? anioAnterior
+                : anioActual;
+    }
 
-      const respuesta = await fetch("http://localhost:3000/api/clientes", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+    // =====================================================
+    // 12. ESTADÍSTICAS POR ZONA Y PRODUCTO
+    // =====================================================
 
-      const resultado = await respuesta.json();
+    function obtenerEstadisticas(anio) {
 
-      if (!respuesta.ok) {
-        throw new Error(
-          resultado.mensaje ||
-            resultado.error ||
-            "No se pudieron cargar los clientes.",
+        const ventasAnio = ventasValidas().filter(
+            venta => fechaVenta(venta).slice(0, 4) === String(anio)
         );
-      }
 
-      // Aceptar las diferentes estructuras de respuesta de la API.
-      const clientesDB = Array.isArray(resultado)
-        ? resultado
-        : resultado.clientes || resultado.datos || resultado.data || [];
+        const porZona = {};
+        const porProducto = {};
 
-      if (!Array.isArray(clientesDB)) {
-        throw new Error("La respuesta de clientes no tiene un formato válido.");
-      }
+        const financiero = {};
 
-      // Actualizar el arreglo compartido con los clientes reales.
-      PedidosStore.clientes.splice(
-        0,
-        PedidosStore.clientes.length,
-        ...clientesDB,
-      );
+        ventasAnio.forEach(venta => {
 
-      // Limpiar el select.
-      nCliente.innerHTML = "";
+            const fecha = fechaVenta(venta);
 
-      const opcionInicial = document.createElement("option");
-      opcionInicial.value = "";
-      opcionInicial.textContent = "Seleccione un cliente";
+            const mes = Number(fecha.slice(5, 7));
 
-      nCliente.appendChild(opcionInicial);
+            detallesVenta(venta).forEach(detalle => {
 
-      // Agregar únicamente clientes activos.
-      PedidosStore.clientes
-        .filter((cliente) => cliente.status_ctl === "AC")
-        .forEach((cliente) => {
-          const opcion = document.createElement("option");
+                const cantidad = numero(detalle.quantity);
 
-          opcion.value = cliente.id;
-          opcion.textContent = cliente.name_ctl;
+                const subtotal = detalle.subtotal !== undefined
+                    ? numero(detalle.subtotal)
+                    : cantidad * numero(detalle.unit_sale_price);
 
-          nCliente.appendChild(opcion);
+                const inversion =
+                    cantidad * numero(detalle.unit_cost_snapshot);
+
+                const zona =
+                    detalle.zone_name_snapshot ||
+                    detalle.zone_name ||
+                    "Sin zona";
+
+                const producto =
+                    detalle.product_name_snapshot ||
+                    detalle.name_prod ||
+                    "Producto sin nombre";
+
+                // Ventas por zona.
+                porZona[zona] = (porZona[zona] || 0) + subtotal;
+
+                // Ventas por producto.
+                if (!porProducto[producto]) {
+                    porProducto[producto] = 0;
+                }
+
+                porProducto[producto] += subtotal;
+
+                // Resumen financiero por mes y zona.
+                const clave = `${mes}|${zona}`;
+
+                if (!financiero[clave]) {
+
+                    financiero[clave] = {
+                        mes,
+                        zona,
+                        inversion: 0,
+                        venta: 0,
+                        ganancia: 0
+                    };
+                }
+
+                financiero[clave].inversion += inversion;
+
+                financiero[clave].venta += subtotal;
+
+                financiero[clave].ganancia =
+                    financiero[clave].venta -
+                    financiero[clave].inversion;
+            });
         });
 
-      if (nCliente.options.length === 1) {
-        mostrarMensaje("No hay clientes activos registrados.");
-      }
-    } catch (error) {
-      console.error("Error cargando clientes para pedidos:", error);
+        return {
+            porZona,
+            porProducto,
+            financiero
+        };
+    }
 
-      nCliente.innerHTML = `
-            <option value="">No se pudieron cargar los clientes</option>
+    // =====================================================
+    // 13. GRÁFICOS
+    // =====================================================
+
+    function inicializarGraficos() {
+
+        if (typeof ApexCharts === "undefined") {
+            console.warn("ApexCharts no está disponible.");
+            return;
+        }
+
+        graficoZonas = new ApexCharts(
+            elementos.estadisticasVentasZona,
+            {
+                series: [{
+                    name: "Ventas",
+                    data: []
+                }],
+
+                chart: {
+                    type: "bar",
+                    height: 350,
+                    toolbar: {
+                        show: true
+                    }
+                },
+
+                plotOptions: {
+                    bar: {
+                        horizontal: true,
+                        borderRadius: 4
+                    }
+                },
+
+                dataLabels: {
+                    enabled: true,
+                    formatter: valor => formatoCOP(valor)
+                },
+
+                xaxis: {
+                    categories: []
+                },
+
+                tooltip: {
+                    y: {
+                        formatter: valor => formatoCOP(valor)
+                    }
+                },
+
+                noData: {
+                    text: "No hay ventas para mostrar"
+                }
+            }
+        );
+
+        graficoProductos = new ApexCharts(
+            elementos.estadisticasVentasProducto,
+            {
+                series: [],
+
+                chart: {
+                    type: "bar",
+                    height: 400,
+                    toolbar: {
+                        show: true
+                    }
+                },
+
+                plotOptions: {
+                    bar: {
+                        horizontal: true,
+                        borderRadius: 4
+                    }
+                },
+
+                dataLabels: {
+                    enabled: true,
+                    formatter: valor => formatoCOP(valor)
+                },
+
+                xaxis: {
+                    categories: []
+                },
+
+                tooltip: {
+                    y: {
+                        formatter: valor => formatoCOP(valor)
+                    }
+                },
+
+                noData: {
+                    text: "No hay ventas para mostrar"
+                }
+            }
+        );
+
+        graficoZonas.render();
+        graficoProductos.render();
+    }
+
+    function actualizarGraficos(datos) {
+
+        const zonas = Object.entries(datos.porZona)
+            .sort((a, b) => b[1] - a[1]);
+
+        const productos = Object.entries(datos.porProducto)
+            .sort((a, b) => b[1] - a[1]);
+
+        if (graficoZonas) {
+
+            graficoZonas.updateOptions({
+                xaxis: {
+                    categories: zonas.map(item => item[0])
+                }
+            });
+
+            graficoZonas.updateSeries([{
+                name: "Ventas",
+                data: zonas.map(item => item[1])
+            }]);
+        }
+
+        if (graficoProductos) {
+
+            graficoProductos.updateOptions({
+                xaxis: {
+                    categories: productos.map(item => item[0])
+                }
+            });
+
+            graficoProductos.updateSeries([{
+                name: "Ventas",
+                data: productos.map(item => item[1])
+            }]);
+        }
+    }
+
+    // =====================================================
+    // 14. TABLA FINANCIERA MENSUAL POR ZONA
+    // =====================================================
+
+    function mostrarResumenFinanciero(datos) {
+
+        const meses = [
+            "Enero",
+            "Febrero",
+            "Marzo",
+            "Abril",
+            "Mayo",
+            "Junio",
+            "Julio",
+            "Agosto",
+            "Septiembre",
+            "Octubre",
+            "Noviembre",
+            "Diciembre"
+        ];
+
+        const filas = Object.values(datos.financiero)
+            .sort((a, b) =>
+                a.mes - b.mes ||
+                a.zona.localeCompare(b.zona)
+            );
+
+        elementos.encabezadoResumenFinanciero.innerHTML = `
+
+            <tr>
+                <th>Mes</th>
+                <th>Zona</th>
+                <th>Inversión</th>
+                <th>Venta</th>
+                <th>Ganancia</th>
+            </tr>
+
         `;
 
-      mostrarMensaje(error.message);
+        elementos.tablaResumenFinanciero.innerHTML = "";
+
+        if (!filas.length) {
+
+            elementos.tablaResumenFinanciero.innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center textSecondary">
+                        No hay información financiera para este año.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        filas.forEach(fila => {
+
+            const tr = document.createElement("tr");
+
+            tr.innerHTML = `
+
+                <td>
+                    ${meses[fila.mes - 1]}
+                </td>
+
+                <td>
+                    ${escaparHTML(fila.zona)}
+                </td>
+
+                <td>
+                    ${formatoCOP(fila.inversion)}
+                </td>
+
+                <td>
+                    ${formatoCOP(fila.venta)}
+                </td>
+
+                <td class="${fila.ganancia >= 0 ? "text-success" : "text-danger"} fw-semibold">
+                    ${formatoCOP(fila.ganancia)}
+                </td>
+
+            `;
+
+            elementos.tablaResumenFinanciero.appendChild(tr);
+        });
     }
-  }
 
-  // =========================================
-  // 4. CONFIRMAR CLIENTE Y FECHA
-  // =========================================
+    // =====================================================
+    // 15. ACTUALIZAR ESTADÍSTICAS
+    // =====================================================
 
-  btnConfirmarCliente.addEventListener("click", async function () {
-    const idCliente = nCliente.value;
-    const fecha = fechaPedido.value;
+    function actualizarEstadisticas() {
 
-    if (!idCliente || !fecha) {
-      clienteConfirmado = false;
-      seccionReferencias.hidden = true;
+        cargarAnios();
 
-      mostrarMensaje("Selecciona un cliente y una fecha antes de continuar.");
+        const anio = elementos.filtroAnioVentas.value;
 
-      return;
+        const datos = obtenerEstadisticas(anio);
+
+        actualizarGraficos(datos);
+
+        mostrarResumenFinanciero(datos);
     }
 
-    const hoyLocal = new Date();
-    hoyLocal.setHours(0, 0, 0, 0);
-
-    const fechaSeleccionada = new Date(`${fecha}T00:00:00`);
-
-    if (
-      Number.isNaN(fechaSeleccionada.getTime()) ||
-      fechaSeleccionada < hoyLocal
-    ) {
-      clienteConfirmado = false;
-      seccionReferencias.hidden = true;
-      btnConfirmarPedido.disabled = true;
-
-      mostrarMensaje("La fecha del pedido debe ser hoy o una fecha futura.");
-
-      return;
-    }
-
-    const clienteExiste = PedidosStore.clientes.some(
-      (cliente) =>
-        String(cliente.id) === String(idCliente) && cliente.status_ctl === "AC",
+    elementos.filtroAnioVentas.addEventListener(
+        "change",
+        actualizarEstadisticas
     );
 
-    if (!clienteExiste) {
-      clienteConfirmado = false;
-      seccionReferencias.hidden = true;
+    // =====================================================
+    // 16. REPORTE PDF DE VENTAS
+    // =====================================================
 
-      mostrarMensaje("El cliente seleccionado no está activo.");
+    function generarPDF() {
 
-      return;
-    }
+        const fecha = elementos.fechaGenerarVenta.value;
 
-    try {
-      await ReferenciasAPI.cargar();
+        if (!fecha) {
+            mostrarMensaje(
+                elementos.mensajeReporte,
+                "Selecciona una fecha para generar el reporte."
+            );
 
-      clienteConfirmado = true;
-      seccionReferencias.hidden = false;
-      btnConfirmarPedido.disabled = false;
+            return;
+        }
 
-      if (contenedorReferencias.children.length === 0) {
-        agregarFilaReferencia();
-      }
+        if (!window.jspdf?.jsPDF) {
+            mostrarMensaje(
+                elementos.mensajeReporte,
+                "No se pudo cargar la librería jsPDF."
+            );
 
-      mostrarMensaje(
-        "Cliente y fecha confirmados. Ahora agrega las referencias.",
-        "success",
-      );
-    } catch (error) {
-      clienteConfirmado = false;
-      seccionReferencias.hidden = true;
-      btnConfirmarPedido.disabled = true;
+            return;
+        }
 
-      mostrarMensaje(error.message);
-    }
-  });
-
-  // Si se cambia el cliente o la fecha, hay que confirmar de nuevo.
-  nCliente.addEventListener("change", invalidarConfirmacion);
-  fechaPedido.addEventListener("change", invalidarConfirmacion);
-
-  function invalidarConfirmacion() {
-    clienteConfirmado = false;
-    seccionReferencias.hidden = true;
-    btnConfirmarPedido.disabled = true;
-
-    mostrarMensaje("Confirma nuevamente el cliente y la fecha.", "warning");
-  }
-
-  // =========================================
-  // 5. AGREGAR FILA DE REFERENCIA
-  // =========================================
-
-  function agregarFilaReferencia() {
-    if (!clienteConfirmado) {
-      mostrarMensaje("Primero confirma el cliente y la fecha.");
-
-      return;
-    }
-
-    const referenciasActivas = ReferenciasAPI.listar().filter(
-      (referencia) => referencia.status_ref === "AC",
-    );
-
-    if (referenciasActivas.length === 0) {
-      mostrarMensaje("No hay referencias activas disponibles.");
-
-      return;
-    }
-
-    const fila = document.createElement("div");
-
-    fila.className = "row g-2 align-items-end p-3 border-bottom";
-
-    fila.innerHTML = `
-        <div class="col-md-4">
-            <label class="form-label textSecondary fw-semibold">
-                Referencia
-            </label>
-
-            <select class="form-select selectorReferencia">
-                <option value="">Seleccione una referencia</option>
-            </select>
-        </div>
-
-        <div class="col-md-2">
-            <label class="form-label textSecondary fw-semibold">
-                Cantidad
-            </label>
-
-            <input type="number"
-                class="form-control cantidadReferencia"
-                min="1" step="1" value="1">
-        </div>
-
-        <div class="col-md-2">
-            <label class="form-label textSecondary fw-semibold">
-                Precio
-            </label>
-
-            <input type="text"
-                class="form-control precioReferencia"
-                value="$0" disabled>
-        </div>
-
-        <div class="col-md-2">
-            <label class="form-label textSecondary fw-semibold">
-                Subtotal
-            </label>
-
-            <input type="text"
-                class="form-control subtotalReferencia"
-                value="$0" disabled>
-        </div>
-
-        <div class="col-md-2">
-            <button type="button"
-                class="btn btn-success textMain fw-semibold btnGeneric eliminarFila w-100"
-                aria-label="Eliminar referencia"
-                title="Eliminar referencia">
-                <i class="bi bi-trash3-fill"></i>
-            </button>
-        </div>
-    `;
-
-    const selector = fila.querySelector(".selectorReferencia");
-    const cantidad = fila.querySelector(".cantidadReferencia");
-
-    referenciasActivas.forEach((referencia) => {
-      const opcion = document.createElement("option");
-
-      opcion.value = referencia.id;
-      opcion.textContent = referencia.name_ref;
-
-      selector.appendChild(opcion);
-    });
-
-    selector.addEventListener("change", actualizarTotales);
-    cantidad.addEventListener("input", actualizarTotales);
-
-    fila.querySelector(".eliminarFila").addEventListener("click", function () {
-      fila.remove();
-      actualizarTotales();
-    });
-
-    contenedorReferencias.appendChild(fila);
-
-    actualizarTotales();
-  }
-
-  btnAgregarReferencia.addEventListener("click", agregarFilaReferencia);
-
-  // =========================================
-  // 6. CALCULAR PRECIOS Y TOTAL
-  // =========================================
-
-  function formatoMoneda(valor) {
-    if (typeof formatoCOP === "function") {
-      return PedidosStore.formatoCOP(valor);
-    }
-
-    return new Intl.NumberFormat("es-CO", {
-      style: "currency",
-      currency: "COP",
-      maximumFractionDigits: 0,
-    }).format(valor);
-  }
-
-  function actualizarTotales() {
-    let total = 0;
-
-    const filas = contenedorReferencias.querySelectorAll(
-      ".row.g-2.align-items-end",
-    );
-
-    filas.forEach((fila) => {
-      const selector = fila.querySelector(".selectorReferencia");
-
-      const campoCantidad = fila.querySelector(".cantidadReferencia");
-
-      const idReferencia = selector.value;
-      const cantidad = Number(campoCantidad.value);
-
-      const referencia = ReferenciasAPI.obtener(idReferencia);
-
-      const precio = referencia ? Number(referencia.price) : 0;
-
-      const subtotal =
-        referencia &&
-        Number.isFinite(cantidad) &&
-        Number.isInteger(cantidad) &&
-        cantidad > 0
-          ? precio * cantidad
-          : 0;
-
-      fila.querySelector(".precioReferencia").value = formatoMoneda(precio);
-
-      fila.querySelector(".subtotalReferencia").value = formatoMoneda(subtotal);
-
-      total += subtotal;
-    });
-
-    totalPedido.textContent = formatoMoneda(total);
-  }
-  // =========================================
-  // 7. CONFIRMAR Y GUARDAR PEDIDO
-  // =========================================
-  btnConfirmarPedido.addEventListener("click", async function () {
-    const idCliente = nCliente.value;
-    const fecha = fechaPedido.value;
-
-    if (!clienteConfirmado || !idCliente || !fecha) {
-      mostrarMensaje("Confirma primero el cliente y la fecha.");
-      return;
-    }
-
-    const hoyValidacion = new Date();
-    hoyValidacion.setHours(0, 0, 0, 0);
-
-    if (new Date(`${fecha}T00:00:00`) < hoyValidacion) {
-      mostrarMensaje(
-        "No puedes registrar pedidos con fechas anteriores a hoy.",
-      );
-      return;
-    }
-
-    const cliente = PedidosStore.clientes.find(
-      (c) => String(c.id) === String(idCliente) && c.status_ctl === "AC",
-    );
-
-    if (!cliente) {
-      mostrarMensaje("El cliente seleccionado no es válido.");
-      return;
-    }
-
-    const filas = [
-      ...contenedorReferencias.querySelectorAll(".row.g-2.align-items-end"),
-    ];
-
-    if (filas.length === 0) {
-      mostrarMensaje("Agrega al menos una referencia al pedido.");
-      return;
-    }
-
-    const detallesNuevos = [];
-
-    for (const fila of filas) {
-      const idReferencia = fila.querySelector(".selectorReferencia").value;
-
-      const cantidad = Number(fila.querySelector(".cantidadReferencia").value);
-
-      const referencia = ReferenciasAPI.obtener(idReferencia);
-
-      if (!referencia || referencia.status_ref !== "AC") {
-        mostrarMensaje("La referencia seleccionada no está activa.");
-        return;
-      }
-      if (!referencia || !Number.isInteger(cantidad) || cantidad <= 0) {
-        mostrarMensaje(
-          "Selecciona una referencia activa y una cantidad válida en cada fila.",
+        const ventasFecha = ventasValidas().filter(
+            venta => fechaVenta(venta) === fecha
         );
-        return;
-      }
 
-      // Evitar referencias repetidas en el mismo pedido.
-      const yaExiste = detallesNuevos.some(
-        (detalle) => String(detalle.id_reference) === String(idReferencia),
-      );
+        if (!ventasFecha.length) {
+            mostrarMensaje(
+                elementos.mensajeReporte,
+                "No hay ventas registradas para la fecha seleccionada.",
+                "warning"
+            );
 
-      if (yaExiste) {
-        mostrarMensaje(
-          "No repitas una referencia. Aumenta su cantidad en la fila existente.",
+            return;
+        }
+
+        const { jsPDF } = window.jspdf;
+
+        const documento = new jsPDF({
+            orientation: "landscape",
+            unit: "mm",
+            format: "a4"
+        });
+
+        const filas = [];
+
+        ventasFecha.forEach(venta => {
+
+            detallesVenta(venta).forEach(detalle => {
+
+                const cantidad = numero(detalle.quantity);
+
+                const precio = numero(detalle.unit_sale_price);
+
+                const subtotal = detalle.subtotal !== undefined
+                    ? numero(detalle.subtotal)
+                    : cantidad * precio;
+
+                filas.push([
+
+                    `#${idVenta(venta)}`,
+
+                    nombreMetodoVenta(venta),
+
+                    detalle.product_name_snapshot ||
+                    detalle.name_prod ||
+                    "Producto",
+
+                    detalle.zone_name_snapshot ||
+                    detalle.zone_name ||
+                    "Sin zona",
+
+                    cantidad,
+
+                    formatoCOP(precio),
+
+                    formatoCOP(subtotal)
+
+                ]);
+            });
+        });
+
+        const totalGeneral = ventasFecha.reduce(
+            (total, venta) =>
+                total + totalVentaRegistrada(venta),
+            0
         );
-        return;
-      }
 
-      detallesNuevos.push({
-        id_reference: Number(idReferencia),
-        lot: cantidad,
-        unit_price: Number(referencia.price),
-      });
-    }
+        documento.setFont("helvetica", "bold");
 
-    // Generar un ID único para el pedido.
+        documento.setFontSize(16);
 
-    // Guardar el pedido.
-    const nuevoPedido = {
-      id_cliente: Number(cliente.id),
-      date_ord: fecha,
-      detalles: detallesNuevos,
-    };
-    try {
-      btnConfirmarPedido.disabled = true;
-      mostrarMensaje("Guardando pedido...", "secondary");
+        documento.text(
+            "EL CASTILLO",
+            14,
+            15
+        );
 
-      await PedidosAPI.crear(nuevoPedido);
+        documento.setFontSize(13);
 
-      await PedidosAPI.cargar();
+        documento.text(
+            "REPORTE DIARIO DE VENTAS",
+            14,
+            23
+        );
 
-      formularioLimpiar();
+        documento.setFont("helvetica", "normal");
 
-      const modal = bootstrap.Modal.getInstance(modalElemento);
+        documento.setFontSize(10);
 
-      if (modal) {
-        modal.hide();
-      } else {
-        bootstrap.Modal.getOrCreateInstance(modalElemento).hide();
-      }
+        documento.text(
+            `Fecha: ${formatearFecha(fecha)}`,
+            14,
+            31
+        );
 
-      mostrarMensaje("Pedido agregado correctamente.", "success");
-    } catch (error) {
-      mostrarMensaje(error.message);
-    } finally {
-      btnConfirmarPedido.disabled = false;
-    }
-  });
+        documento.text(
+            `Ventas registradas: ${ventasFecha.length}`,
+            14,
+            37
+        );
 
-  // =========================================
-  // 8. LIMPIAR EL MODAL
-  // =========================================
+        documento.text(
+            `Total vendido: ${formatoCOP(totalGeneral)}`,
+            14,
+            43
+        );
 
-  function formularioLimpiar() {
-    nCliente.value = "";
-    fechaPedido.value = "";
+        documento.autoTable({
 
-    contenedorReferencias.innerHTML = "";
-    seccionReferencias.hidden = true;
+            startY: 49,
 
-    totalPedido.textContent = formatoMoneda(0);
+            head: [[
+                "Venta",
+                "Medio de pago",
+                "Producto",
+                "Zona",
+                "Cantidad",
+                "Precio unitario",
+                "Subtotal"
+            ]],
 
-    clienteConfirmado = false;
-    btnConfirmarPedido.disabled = true;
-  }
+            body: filas,
 
-  // =========================================
-  // 9. INICIALIZAR
-  // =========================================
+            theme: "grid",
 
-  btnConfirmarPedido.disabled = true;
-
-  cargarClientesNuevoPedido();
-
-  // Limpiar al cerrar el modal.
-  modalElemento.addEventListener("hidden.bs.modal", function () {
-    formularioLimpiar();
-    mensajePedido.textContent = "";
-    mensajePedido.className = "px-3";
-  });
-});
-
-/*ESTADÍSTICAS DE PEDIDOS: TABLA Y GRÁFICO*/
-
-document.addEventListener("DOMContentLoaded", function () {
-  /* =============================================
-       1. ELEMENTOS DEL HTML
-    ============================================= */
-
-  const selectorAnio = document.getElementById("filtroAnioPedidos");
-  const encabezadoTabla = document.getElementById(
-    "encabezadoReferenciasPedidos",
-  );
-  const cuerpoTabla = document.getElementById("tablaReferenciasPedidos");
-  const elementoGrafico = document.querySelector("#estPedidos");
-
-  // Comprobar que existan los elementos necesarios.
-  if (!selectorAnio || !encabezadoTabla || !cuerpoTabla) {
-    return;
-  }
-
-  /* =============================================
-       2. MESES DEL AÑO
-    ============================================= */
-
-  const meses = [
-    "Enero",
-    "Febrero",
-    "Marzo",
-    "Abril",
-    "Mayo",
-    "Junio",
-    "Julio",
-    "Agosto",
-    "Septiembre",
-    "Octubre",
-    "Noviembre",
-    "Diciembre",
-  ];
-
-  /* =============================================
-       3. CONFIGURACIÓN DEL GRÁFICO
-    ============================================= */
-
-  let chart = null;
-
-  if (elementoGrafico && typeof ApexCharts !== "undefined") {
-    const opcionesGrafico = {
-      series: [],
-
-      chart: {
-        type: "bar",
-        height: 350,
-        stacked: true,
-      },
-
-      plotOptions: {
-        bar: {
-          horizontal: true,
-          dataLabels: {
-            total: {
-              enabled: true,
-              offsetX: 0,
-              style: {
-                fontSize: "13px",
-                fontWeight: 900,
-              },
+            styles: {
+                font: "helvetica",
+                fontSize: 8,
+                cellPadding: 2
             },
-          },
-        },
-      },
 
-      stroke: {
-        width: 1,
-        colors: ["#fff"],
-      },
+            headStyles: {
+                fillColor: [70, 70, 70]
+            },
 
-      title: {
-        text: "Ventas mensuales por referencia",
-      },
+            alternateRowStyles: {
+                fillColor: [235, 235, 235]
+            }
 
-      xaxis: {
-        categories: [],
-      },
+        });
 
-      yaxis: {
-        title: {
-          text: undefined,
-        },
-      },
+        const nombreArchivo = `reporte_ventas_${fecha}.pdf`;
 
-      fill: {
-        opacity: 1,
-      },
+        const blob = documento.output("blob");
 
-      legend: {
-        position: "top",
-        horizontalAlign: "left",
-        offsetX: 40,
-      },
+        const url = URL.createObjectURL(blob);
 
-      noData: {
-        text: "No hay ventas para mostrar",
-      },
-    };
+        elementos.visorPDF.src = url;
 
-    chart = new ApexCharts(elementoGrafico, opcionesGrafico);
-    chart.render();
-  }
+        documento.save(nombreArchivo);
 
-  /* =============================================
-       4. CARGAR LOS AÑOS DISPONIBLES
-    ============================================= */
+        mostrarMensaje(
+            elementos.mensajeReporte,
+            "El reporte PDF se generó correctamente.",
+            "success"
+        );
+    }
 
-  const anios = [
-    ...new Set(
-      PedidosStore.pedidos.map((pedido) =>
-        String(pedido.date_ord).substring(0, 4),
-      ),
-    ),
-  ].sort((a, b) => Number(b) - Number(a));
-
-  selectorAnio.innerHTML = anios
-    .map(
-      (anio) => `
-        <option value="${anio}">${anio}</option>
-    `,
-    )
-    .join("");
-
-  /* =============================================
-       5. FUNCIÓN PRINCIPAL DE ESTADÍSTICAS
-    ============================================= */
-
-  function cargarEstadisticasPedidos() {
-    const anioSeleccionado = selectorAnio.value;
-
-    // Filtrar todos los pedidos del año seleccionado.
-    const pedidosAnio = PedidosStore.pedidos.filter(
-      (pedido) => String(pedido.date_ord).substring(0, 4) === anioSeleccionado,
+    elementos.btnGenerarPDF.addEventListener(
+        "click",
+        generarPDF
     );
 
-    // Identificar las referencias que tuvieron ventas.
-    const idsReferenciasVendidas = new Set();
+    // =====================================================
+    // 17. INICIALIZACIÓN
+    // =====================================================
 
-    pedidosAnio.forEach((pedido) => {
-      const detallesPedido = PedidosStore.detalles.filter(
-        (detalle) => String(detalle.id_order) === String(pedido.id),
-      );
+    async function iniciar() {
 
-      detallesPedido.forEach((detalle) => {
-        idsReferenciasVendidas.add(String(detalle.id_reference));
-      });
-    });
+        try {
 
-    const referenciasVendidas = PedidosStore.referencias.filter((referencia) =>
-      idsReferenciasVendidas.has(String(referencia.id)),
-    );
+            mostrarMensaje(
+                elementos.mensajeVenta,
+                "Cargando información...",
+                "secondary"
+            );
 
-    /* =============================================
-           6. CREAR ENCABEZADOS DE LA TABLA
-        ============================================= */
+            await cargarDatosDesdeBD();
 
-    encabezadoTabla.innerHTML = `
-            <tr>
-                <th>
-                    <h6 class="textSecondary fw-semibold">Mes</h6>
-                </th>
+            cargarMediosPago();
 
-                ${referenciasVendidas
-                  .map(
-                    (referencia) => `
-                    <th>
-                        <h6 class="textSecondary fw-semibold">
-                            ${referencia.name_ref}
-                        </h6>
-                    </th>
-                `,
-                  )
-                  .join("")}
-            </tr>
-        `;
+            mostrarTablaVentas();
 
-    /* =============================================
-           7. PREPARAR LAS VENTAS DE LOS 12 MESES
-        ============================================= */
+            inicializarGraficos();
 
-    const ventasPorMes = Array.from({ length: 12 }, () => ({}));
+            actualizarEstadisticas();
 
-    // Sumar las unidades de cada referencia por mes.
-    pedidosAnio.forEach((pedido) => {
-      const mes = Number(String(pedido.date_ord).substring(5, 7)) - 1;
+            limpiarFormularioVenta();
 
-      // Evitar fechas con meses inválidos.
-      if (mes < 0 || mes > 11) return;
+            elementos.mensajeVenta.textContent = "";
 
-      const detallesPedido = PedidosStore.detalles.filter(
-        (detalle) => String(detalle.id_order) === String(pedido.id),
-      );
+            console.log("Módulo Ventas inicializado correctamente.");
 
-      detallesPedido.forEach((detalle) => {
-        const idReferencia = String(detalle.id_reference);
-        const cantidad = Number(detalle.lot) || 0;
+        } catch (error) {
 
-        ventasPorMes[mes][idReferencia] =
-          (ventasPorMes[mes][idReferencia] || 0) + cantidad;
-      });
-    });
+            console.error(
+                "Error al iniciar el módulo Ventas:",
+                error
+            );
 
-    /* =============================================
-           8. IDENTIFICAR TODOS LOS MESES CON VENTAS
-        ============================================= */
+            elementos.cuerpoTablaVentas.innerHTML = `
 
-    const mesesConVentas = ventasPorMes
-      .map((ventas, indice) => ({
-        nombre: meses[indice],
-        ventas: ventas,
-      }))
-      .filter((mes) =>
-        referenciasVendidas.some(
-          (referencia) => (mes.ventas[String(referencia.id)] || 0) > 0,
-        ),
-      );
-
-    /* =============================================
-           9. ACTUALIZAR LA TABLA
-        ============================================= */
-
-    cuerpoTabla.innerHTML = mesesConVentas
-      .map(
-        (mes) => `
-            <tr>
-                <td>
-                    <h6 class="textSecondary fw-semibold">
-                        ${mes.nombre}
-                    </h6>
-                </td>
-
-                ${referenciasVendidas
-                  .map(
-                    (referencia) => `
-                    <td>
-                        <h6 class="textSecondary fw-semibold">
-                            ${mes.ventas[String(referencia.id)] || 0}
-                        </h6>
-                    </td>
-                `,
-                  )
-                  .join("")}
-            </tr>
-        `,
-      )
-      .join("");
-
-    // Mensaje cuando no existen ventas.
-    if (mesesConVentas.length === 0) {
-      cuerpoTabla.innerHTML = `
                 <tr>
-                    <td colspan="${referenciasVendidas.length + 1}">
-                        No hay ventas registradas para este año.
+                    <td colspan="6" class="text-center text-danger">
+                        No se pudo cargar la información de ventas.
+                        ${escaparHTML(error.message)}
                     </td>
                 </tr>
+
             `;
-    }
 
-    /* =============================================
-           10. PREPARAR LAS SERIES DEL GRÁFICO
-        ============================================= */
-
-    const seriesGrafico = referenciasVendidas.map((referencia) => ({
-      name: referencia.name_ref,
-
-      data: mesesConVentas.map((mes) => mes.ventas[String(referencia.id)] || 0),
-    }));
-
-    /* =============================================
-           11. ACTUALIZAR EL GRÁFICO
-        ============================================= */
-
-    if (chart) {
-      chart.updateOptions({
-        xaxis: {
-          categories: mesesConVentas.map((mes) => mes.nombre),
-        },
-      });
-
-      chart.updateSeries(seriesGrafico);
-    }
-  }
-
-  /* =============================================
-       12. EVENTOS
-    ============================================= */
-
-  // Actualizar tabla y gráfico al cambiar el año.
-  selectorAnio.addEventListener("change", cargarEstadisticasPedidos);
-
-  document.addEventListener("pedidos:actualizados", function () {
-    const aniosActualizados = [
-      ...new Set(
-        PedidosStore.pedidos.map((p) => String(p.date_ord).slice(0, 4)),
-      ),
-    ].sort((a, b) => Number(b) - Number(a));
-
-    const anioActual = selectorAnio.value;
-
-    selectorAnio.innerHTML = aniosActualizados
-      .map(
-        (anio) => `
-            <option value="${anio}">${anio}</option>
-        `,
-      )
-      .join("");
-
-    selectorAnio.value = aniosActualizados.includes(anioActual)
-      ? anioActual
-      : aniosActualizados[0] || "";
-
-    cargarEstadisticasPedidos();
-  });
-
-  // Cargar las estadísticas inicialmente.
-  cargarEstadisticasPedidos();
-});
-
-/*Generacion de pedidos diario PDF*/
-document.addEventListener("DOMContentLoaded", function () {
-  const selectorFecha = document.getElementById("fechaGenerarPedido");
-  const btnGenerarPDF = document.getElementById("btnGenerarPDF");
-  const mensaje = document.getElementById("mensajeReporte");
-
-  if (!selectorFecha || !btnGenerarPDF) return;
-
-  btnGenerarPDF.addEventListener("click", generarPDF);
-
-  function generarPDF() {
-    const fecha = selectorFecha.value;
-
-    if (!fecha) {
-      mostrarMensaje("Selecciona una fecha para generar el reporte.");
-      return;
-    }
-
-    if (!window.jspdf || !window.jspdf.jsPDF) {
-      mostrarMensaje("No se pudo cargar la librería para generar el PDF.");
-      return;
-    }
-
-    // Buscar los pedidos de la fecha seleccionada.
-    const pedidosFecha = PedidosStore.pedidos.filter(
-      (pedido) => String(pedido.date_ord).substring(0, 10) === fecha,
-    );
-
-    // Preparar el total de cada referencia por cliente.
-    const referencias = [...PedidosStore.referencias];
-    const cantidades = {};
-
-    PedidosStore.clientes.forEach((cliente) => {
-      cantidades[cliente.id] = {};
-
-      referencias.forEach((referencia) => {
-        cantidades[cliente.id][referencia.id] = 0;
-      });
-    });
-
-    pedidosFecha.forEach((pedido) => {
-      const detalles = PedidosStore.detalles.filter(
-        (detalle) => Number(detalle.id_order) === Number(pedido.id),
-      );
-
-      detalles.forEach((detalle) => {
-        const idCliente = Number(pedido.id_cliente);
-        const idReferencia = Number(detalle.id_reference);
-        const cantidad = Number(detalle.lot) || 0;
-
-        if (
-          cantidades[idCliente] &&
-          Object.prototype.hasOwnProperty.call(
-            cantidades[idCliente],
-            idReferencia,
-          )
-        ) {
-          cantidades[idCliente][idReferencia] += cantidad;
+            mostrarMensaje(
+                elementos.mensajeVenta,
+                error.message
+            );
         }
-      });
-    });
-
-    // Crear las columnas y filas del PDF.
-    const encabezados = [
-      "CLIENTE",
-      ...referencias.map((referencia) => referencia.name_ref),
-      "TOTAL",
-    ];
-
-    const filas = PedidosStore.clientes.map((cliente) => {
-      const totalCliente = referencias.reduce(
-        (total, referencia) => total + cantidades[cliente.id][referencia.id],
-        0,
-      );
-
-      return [
-        cliente.name_ctl,
-        ...referencias.map(
-          (referencia) => cantidades[cliente.id][referencia.id] || "",
-        ),
-        totalCliente || "",
-      ];
-    });
-
-    // Calcular totales por referencia.
-    const totales = referencias.map((referencia) =>
-      PedidosStore.clientes.reduce(
-        (total, cliente) => total + cantidades[cliente.id][referencia.id],
-        0,
-      ),
-    );
-
-    const totalGeneral = totales.reduce(
-      (total, cantidad) => total + cantidad,
-      0,
-    );
-
-    filas.push(["TOTAL", ...totales, totalGeneral]);
-
-    // Crear el documento PDF en orientación horizontal.
-    const { jsPDF } = window.jspdf;
-
-    const doc = new jsPDF({
-      orientation: "landscape",
-      unit: "mm",
-      format: "a4",
-    });
-
-    const [anio, mes, dia] = fecha.split("-");
-    const fechaTexto = `${dia}/${mes}/${anio}`;
-
-    // Encabezado del documento.
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(15);
-    doc.text("REPORTE DIARIO DE PEDIDOS", 148.5, 13, {
-      align: "center",
-    });
-
-    doc.setFontSize(10);
-    doc.text(`Fecha: ${fechaTexto}`, 148.5, 20, {
-      align: "center",
-    });
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    doc.text(`Pedidos registrados: ${pedidosFecha.length}`, 7, 25);
-
-    // Dibujar la tabla directamente en el PDF.
-    doc.autoTable({
-      head: [encabezados],
-      body: filas,
-      startY: 29,
-      theme: "grid",
-
-      styles: {
-        font: "helvetica",
-        fontSize: 8,
-        cellPadding: 2,
-        lineColor: [0, 0, 0],
-        lineWidth: 0.25,
-        textColor: [0, 0, 0],
-        halign: "center",
-        valign: "middle",
-      },
-
-      headStyles: {
-        fillColor: [0, 174, 220],
-        textColor: [0, 0, 0],
-        fontStyle: "bold",
-      },
-
-      columnStyles: {
-        0: {
-          halign: "left",
-          cellWidth: 48,
-        },
-      },
-
-      alternateRowStyles: {
-        fillColor: [220, 234, 245],
-      },
-
-      didParseCell: function (data) {
-        if (data.section === "body" && data.row.index === filas.length - 1) {
-          data.cell.styles.fillColor = [245, 231, 178];
-          data.cell.styles.fontStyle = "bold";
-        }
-      },
-
-      margin: {
-        top: 29,
-        right: 7,
-        bottom: 10,
-        left: 7,
-      },
-    });
-
-    // Descargar una sola vez y mostrar el mismo PDF mediante una URL temporal.
-    const nombreArchivo = `reporte_pedidos_${fecha}.pdf`;
-    const blobPDF = doc.output("blob");
-    const urlPDF = URL.createObjectURL(blobPDF);
-    const visorPDF = document.getElementById("visorPDF");
-
-    if (visorPDF) visorPDF.src = urlPDF;
-
-    doc.save(nombreArchivo);
-
-    mostrarMensaje("El PDF se generó correctamente y se descargó.");
-  }
-
-  function mostrarMensaje(texto) {
-    if (mensaje) {
-      mensaje.textContent = texto;
-    }
-  }
-});
-
-/* =========================================================
-   GESTIÓN Y BÚSQUEDA DINÁMICA DE REFERENCIAS
-   ========================================================= */
-
-document.addEventListener("DOMContentLoaded", async function () {
-  const buscarReferencia = document.getElementById("buscarReferencia");
-  const tablaReferencias = document.getElementById("tablaReferencias");
-  const formulario = document.getElementById("formActualizarReferencia");
-  const modalElemento = document.getElementById("modalActualizarReferencia");
-
-  if (!buscarReferencia || !tablaReferencias || !formulario || !modalElemento) {
-    return;
-  }
-
-  const modalReferencia = bootstrap.Modal.getOrCreateInstance(modalElemento);
-
-  function escaparHTML(texto) {
-    return String(texto).replace(
-      /[&<>"']/g,
-      (caracter) =>
-        ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;",
-        })[caracter],
-    );
-  }
-
-  function mostrarReferencias(lista) {
-    tablaReferencias.innerHTML = "";
-
-    if (lista.length === 0) {
-      tablaReferencias.innerHTML = `
-                <tr>
-                    <td colspan="4" class="text-center textSecondary">
-                        No se encontraron referencias.
-                    </td>
-                </tr>
-            `;
-      return;
     }
 
-    lista.forEach((referencia) => {
-      const fila = document.createElement("tr");
+    iniciar();
 
-      fila.innerHTML = `
-                <td>
-                    <h6 class="textSecondary fw-semibold">
-                        ${escaparHTML(referencia.name_ref)}
-                    </h6>
-                </td>
-
-                <td>
-                    <h6 class="textSecondary fw-semibold">
-                        ${Number(referencia.price).toLocaleString("es-CO", {
-                          style: "currency",
-                          currency: "COP",
-                          maximumFractionDigits: 0,
-                        })}
-                    </h6>
-                </td>
-
-                <td>
-                    <h6 class="textSecondary fw-semibold">
-                        ${referencia.status_ref === "AC" ? "Activo" : "Inactivo"}
-                    </h6>
-                </td>
-
-                <td>
-                    <h6 class="textSecondary fw-semibold">
-                        <a href="#"
-                           class="editarReferencia"
-                           data-id="${referencia.id}"
-                           title="Actualizar referencia"
-                           aria-label="Actualizar referencia">
-                            <i class="bi bi-pencil-square"></i>
-                        </a>
-                    </h6>
-                </td>
-            `;
-
-      tablaReferencias.appendChild(fila);
-    });
-  }
-
-  function filtrarReferencias() {
-    const texto = buscarReferencia.value.trim().toLowerCase();
-
-    const lista = ReferenciasAPI.listar().filter((referencia) =>
-      referencia.name_ref.toLowerCase().includes(texto),
-    );
-
-    mostrarReferencias(lista);
-  }
-
-  try {
-    await ReferenciasAPI.cargar(true);
-    filtrarReferencias();
-  } catch (error) {
-    console.error("Error al cargar referencias:", error);
-
-    tablaReferencias.innerHTML = `
-            <tr>
-                <td colspan="4" class="text-center text-danger">
-                    No se pudieron cargar las referencias.
-                </td>
-            </tr>
-        `;
-  }
-
-  buscarReferencia.addEventListener("input", filtrarReferencias);
-
-  document.addEventListener("referencias:actualizadas", filtrarReferencias);
-
-  tablaReferencias.addEventListener("click", function (evento) {
-    const botonEditar = evento.target.closest(".editarReferencia");
-
-    if (!botonEditar) return;
-
-    evento.preventDefault();
-
-    const referencia = ReferenciasAPI.obtener(botonEditar.dataset.id);
-
-    if (!referencia) return;
-
-    document.getElementById("idReferenciaEditar").value = referencia.id;
-    document.getElementById("nombreReferenciaEditar").value =
-      referencia.name_ref;
-    document.getElementById("precioReferenciaEditar").value = referencia.price;
-    document.getElementById("estadoReferenciaEditar").value =
-      referencia.status_ref;
-
-    document.getElementById("mensajeActualizarReferencia").textContent = "";
-
-    modalReferencia.show();
-  });
-
-  formulario.addEventListener("submit", async function (evento) {
-    evento.preventDefault();
-
-    const id = Number(document.getElementById("idReferenciaEditar").value);
-    const nombre = document
-      .getElementById("nombreReferenciaEditar")
-      .value.trim();
-    const precio = Number(
-      document.getElementById("precioReferenciaEditar").value,
-    );
-    const estado = document.getElementById("estadoReferenciaEditar").value;
-
-    const mensaje = document.getElementById("mensajeActualizarReferencia");
-
-    if (!nombre || !Number.isFinite(precio) || precio <= 0) {
-      mensaje.textContent = "Ingresa un nombre y un precio mayor que cero.";
-      mensaje.className = "text-danger mb-3";
-      return;
-    }
-
-    if (!["AC", "IN"].includes(estado)) {
-      mensaje.textContent = "Selecciona un estado válido.";
-      mensaje.className = "text-danger mb-3";
-      return;
-    }
-
-    try {
-      mensaje.textContent = "Actualizando referencia...";
-      mensaje.className = "text-secondary mb-3";
-
-      await ReferenciasAPI.actualizar(id, {
-        name_ref: nombre,
-        price: precio,
-        status_ref: estado,
-      });
-
-      modalReferencia.hide();
-    } catch (error) {
-      mensaje.textContent = error.message;
-      mensaje.className = "text-danger mb-3";
-    }
-  });
-});
-
-/* =========================================================
-   AGREGAR REFERENCIAS
-   ========================================================= */
-
-document.addEventListener("DOMContentLoaded", function () {
-  const formulario = document.getElementById("formAddRef");
-  const modalElemento = document.getElementById("modalAddRef");
-
-  const campoNombre = document.getElementById("nombreNuevaRef");
-  const campoPrecio = document.getElementById("precioNuevaRef");
-
-  if (!formulario || !modalElemento || !campoNombre || !campoPrecio) {
-    return;
-  }
-
-  formulario.addEventListener("submit", async function (evento) {
-    evento.preventDefault();
-
-    const nombre = campoNombre.value.trim();
-    const precio = Number(campoPrecio.value);
-
-    if (!nombre || !Number.isFinite(precio) || precio <= 0) {
-      alert("Ingresa un nombre y un precio válido mayor que cero.");
-      return;
-    }
-
-    try {
-      await ReferenciasAPI.crear({
-        name_ref: nombre,
-        price: precio,
-      });
-
-      formulario.reset();
-
-      bootstrap.Modal.getOrCreateInstance(modalElemento).hide();
-
-      alert("Referencia agregada correctamente.");
-    } catch (error) {
-      alert(error.message);
-    }
-  });
-});
-
-/* =========================================================
-   EDICIÓN DE PEDIDOS
-   ========================================================= */
-
-document.addEventListener("DOMContentLoaded", function () {
-  const modalEl = document.getElementById("modalEditarPedido");
-
-  if (!modalEl) return;
-
-  const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-
-  const idInput = document.getElementById("idPedidoEditar");
-  const clienteSelect = document.getElementById("clientePedidoEditar");
-  const fechaInput = document.getElementById("fechaPedidoEditar");
-  const contenedor = document.getElementById("referenciasPedidoEditar");
-  const total = document.getElementById("totalPedidoEditar");
-  const mensaje = document.getElementById("mensajeEditarPedido");
-  const btnAgregar = document.getElementById("btnAgregarReferenciaEditar");
-  const btnGuardar = document.getElementById("btnGuardarEdicionPedido");
-
-  const moneda = (valor) => PedidosStore.formatoCOP(Number(valor) || 0);
-
-  const hoyISO = () => {
-    const d = new Date();
-
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  };
-
-  function mensajeEditar(texto, tipo = "danger") {
-    mensaje.textContent = texto;
-    mensaje.className = `mt-2 text-${tipo}`;
-  }
-
-  // Agregar una fila de referencia al modal de edición.
-  function agregarFilaEditar(detalle = null) {
-    const fila = document.createElement("div");
-
-    fila.className =
-      "row g-2 align-items-end border-bottom py-2 filaEdicionPedido";
-
-    const select = document.createElement("select");
-
-    select.className = "form-select colReferenciaEditar";
-
-    select.innerHTML = '<option value="">Seleccione referencia</option>';
-
-    ReferenciasAPI.listar()
-      .filter(
-        (r) =>
-          r.status_ref === "AC" ||
-          (detalle && Number(r.id) === Number(detalle.id_reference)),
-      )
-      .forEach((r) => {
-        const op = document.createElement("option");
-
-        op.value = r.id;
-        op.textContent = r.name_ref;
-
-        select.appendChild(op);
-      });
-
-    const cantidad = document.createElement("input");
-
-    cantidad.type = "number";
-    cantidad.min = "1";
-    cantidad.step = "1";
-    cantidad.value = detalle ? detalle.lot : 1;
-    cantidad.className = "form-control colCantidadEditar";
-
-    const precio = document.createElement("input");
-
-    precio.type = "number";
-    precio.min = "0";
-    precio.step = "1";
-
-    precio.value = detalle
-      ? Number(
-          detalle.unit_price ??
-            ReferenciasAPI.obtener(detalle.id_reference)?.price ??
-            0,
-        )
-      : "";
-
-    precio.className = "form-control colPrecioEditar";
-
-    const eliminar = document.createElement("button");
-
-    eliminar.type = "button";
-    eliminar.className = "btn btn-outline-danger btnEliminarDetalleEditar";
-
-    eliminar.innerHTML = '<i class="bi bi-trash"></i>';
-    eliminar.title = "Quitar referencia";
-
-    const c1 = document.createElement("div");
-    c1.className = "col-md-5";
-    c1.innerHTML = '<label class="form-label">Referencia</label>';
-    c1.appendChild(select);
-
-    const c2 = document.createElement("div");
-    c2.className = "col-md-2";
-    c2.innerHTML = '<label class="form-label">Cantidad</label>';
-    c2.appendChild(cantidad);
-
-    const c3 = document.createElement("div");
-    c3.className = "col-md-3";
-    c3.innerHTML = '<label class="form-label">Precio unitario</label>';
-    c3.appendChild(precio);
-
-    const c4 = document.createElement("div");
-    c4.className = "col-md-2";
-    c4.appendChild(eliminar);
-
-    fila.append(c1, c2, c3, c4);
-
-    select.value = detalle ? String(detalle.id_reference) : "";
-
-    [select, cantidad, precio].forEach((elemento) => {
-      elemento.addEventListener("input", calcularTotal);
-    });
-
-    eliminar.addEventListener("click", () => {
-      fila.remove();
-      calcularTotal();
-    });
-
-    contenedor.appendChild(fila);
-
-    calcularTotal();
-  }
-  // Calcular el total del pedido editado.
-  function calcularTotal() {
-    let suma = 0;
-
-    contenedor.querySelectorAll(".filaEdicionPedido").forEach((fila) => {
-      const cantidad = Number(fila.querySelector(".colCantidadEditar").value);
-
-      const precio = Number(fila.querySelector(".colPrecioEditar").value);
-
-      if (
-        Number.isInteger(cantidad) &&
-        cantidad > 0 &&
-        Number.isFinite(precio) &&
-        precio >= 0
-      ) {
-        suma += cantidad * precio;
-      }
-    });
-
-    total.textContent = moneda(suma);
-  }
-
-  // Abrir el modal con la información del pedido.
-  async function abrirEdicion(id) {
-    try {
-      await ReferenciasAPI.cargar();
-    } catch (error) {
-      alert("No se pudieron cargar las referencias: " + error.message);
-      return;
-    }
-    const pedido = PedidosStore.pedidos.find(
-      (p) => Number(p.id) === Number(id),
-    );
-
-    if (!pedido) return;
-
-    if (pedido.date_ord < hoyISO()) {
-      alert("Solo se pueden editar pedidos de hoy o fechas futuras.");
-      return;
-    }
-
-    idInput.value = pedido.id;
-
-    fechaInput.min = hoyISO();
-    fechaInput.value = pedido.date_ord;
-
-    clienteSelect.innerHTML = '<option value="">Seleccione un cliente</option>';
-
-    PedidosStore.clientes
-      .filter(
-        (c) =>
-          c.status_ctl === "AC" || Number(c.id) === Number(pedido.id_cliente),
-      )
-      .forEach((c) => {
-        const op = document.createElement("option");
-
-        op.value = c.id;
-        op.textContent = c.name_ctl;
-
-        clienteSelect.appendChild(op);
-      });
-
-    clienteSelect.value = pedido.id_cliente;
-
-    contenedor.innerHTML = "";
-
-    PedidosStore.obtenerDetallesPedido(pedido.id).forEach((detalle) => {
-      agregarFilaEditar(detalle);
-    });
-
-    mensajeEditar("");
-
-    modal.show();
-  }
-
-  // Escuchar la solicitud de edición desde la tabla.
-  document.addEventListener("pedido:editar", (evento) => {
-    abrirEdicion(evento.detail.id);
-  });
-
-  // Agregar nuevas referencias al pedido.
-  btnAgregar.addEventListener("click", () => {
-    agregarFilaEditar();
-  });
-
-  // Guardar los cambios.
-  btnGuardar.addEventListener("click", async () => {
-    const id = Number(idInput.value);
-
-    const pedido = PedidosStore.pedidos.find((p) => Number(p.id) === id);
-
-    if (!pedido) {
-      return mensajeEditar("No se encontró el pedido.");
-    }
-
-    const fecha = fechaInput.value;
-
-    if (!clienteSelect.value || !fecha) {
-      return mensajeEditar("Selecciona cliente y fecha.");
-    }
-
-    if (fecha < hoyISO()) {
-      return mensajeEditar("La fecha debe ser hoy o posterior.");
-    }
-
-    const cliente = PedidosStore.clientes.find(
-      (c) => Number(c.id) === Number(clienteSelect.value),
-    );
-
-    if (
-      !cliente ||
-      (cliente.status_ctl !== "AC" &&
-        Number(cliente.id) !== Number(pedido.id_cliente))
-    ) {
-      return mensajeEditar("Selecciona un cliente activo.");
-    }
-
-    const nuevos = [];
-
-    for (const fila of contenedor.querySelectorAll(".filaEdicionPedido")) {
-      const refId = Number(fila.querySelector(".colReferenciaEditar").value);
-
-      const cantidad = Number(fila.querySelector(".colCantidadEditar").value);
-
-      const precio = Number(fila.querySelector(".colPrecioEditar").value);
-
-      const referencia = ReferenciasAPI.obtener(refId);
-
-      if (
-        !referencia ||
-        !Number.isInteger(cantidad) ||
-        cantidad <= 0 ||
-        !Number.isFinite(precio) ||
-        precio <= 0
-      ) {
-        return mensajeEditar(
-          "Revisa las referencias, cantidades y precios. El precio debe ser mayor que cero.",
-        );
-      }
-
-      if (nuevos.some((d) => d.id_reference === refId)) {
-        return mensajeEditar(
-          "No repitas referencias; modifica la cantidad en una sola fila.",
-        );
-      }
-
-      nuevos.push({
-        id_reference: refId,
-        id_order: id,
-        lot: cantidad,
-        unit_price: precio,
-      });
-    }
-
-    if (nuevos.length === 0) {
-      return mensajeEditar("El pedido debe tener al menos una referencia.");
-    }
-
-    // Actualizar los datos del pedido.
-    const pedidoActualizado = {
-      id_cliente: Number(cliente.id),
-      date_ord: fecha,
-      detalles: nuevos.map((detalle) => ({
-        id_reference: detalle.id_reference,
-        lot: detalle.lot,
-        unit_price: detalle.unit_price,
-      })),
-    };
-
-    try {
-      btnGuardar.disabled = true;
-
-      mensajeEditar("Actualizando pedido...", "secondary");
-
-      await PedidosAPI.actualizar(id, pedidoActualizado);
-
-      await PedidosAPI.cargar();
-
-      modal.hide();
-
-      mensajeEditar("Pedido actualizado correctamente.", "success");
-    } catch (error) {
-      mensajeEditar(error.message);
-    } finally {
-      btnGuardar.disabled = false;
-    }
-  });
-
-  // Limpiar el modal cuando se cierre.
-  modalEl.addEventListener("hidden.bs.modal", function () {
-    idInput.value = "";
-    clienteSelect.innerHTML = '<option value="">Seleccione un cliente</option>';
-    fechaInput.value = "";
-    contenedor.innerHTML = "";
-    total.textContent = moneda(0);
-    mensajeEditar("");
-  });
 });
