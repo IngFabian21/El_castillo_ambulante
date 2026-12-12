@@ -74,6 +74,15 @@ function formatoHora(fecha) {
     });
 }
 
+function formatoCantidad(valor) {
+    const numero = Number(valor || 0);
+
+    return numero.toLocaleString("es-CO", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 3
+    });
+}
+
 function escaparHTML(valor) {
     return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
         "&": "&amp;",
@@ -284,40 +293,47 @@ async function cargarZonasInventario() {
 }
 
 function cargarOpcionesVentas(respuesta) {
-    const zonas = respuesta.zonas || [];
-    const medios = respuesta.mediosPago || [];
+  const zonas = respuesta.zonas || [];
+  const medios = respuesta.mediosPago || [];
 
-    establecerOpciones(
-        "zonaVentasReporte",
-        zonas.map(zona => ({
-            valor: obtenerNombreZona(zona),
-            texto: obtenerNombreZona(zona)
-        })),
-        "Todas las zonas"
-    );
+  establecerOpciones(
+    "zonaVentasReporte",
+    zonas.map((zona) => ({
+      valor: obtenerNombreZona(zona),
+      texto: obtenerNombreZona(zona),
+    })),
+    "Todas las zonas",
+  );
 
-    establecerOpciones(
-        "medioPagoVentasReporte",
-        medios.map(medio => ({
-            valor: typeof medio === "string"
-                ? medio
-                : medio.payment_method_snapshot ?? medio.name_payment_method ?? medio.nombre,
-            texto: typeof medio === "string"
-                ? medio
-                : medio.payment_method_snapshot ?? medio.name_payment_method ?? medio.nombre
-        })),
-        "Todos los medios"
-    );
+  establecerOpciones(
+    "medioPagoVentasReporte",
+    medios
+      .map((medio) => {
+        const nombre =
+          typeof medio === "string"
+            ? medio
+            : (medio.name_payment ??
+              medio.payment_method_snapshot ??
+              medio.name_payment_method ??
+              medio.nombre);
 
-    // Las zonas de ganancias usan el nombre histórico de la zona.
-    establecerOpciones(
-        "zonaGananciasReporte",
-        zonas.map(zona => ({
-            valor: obtenerNombreZona(zona),
-            texto: obtenerNombreZona(zona)
-        })),
-        "Todas las zonas"
-    );
+        return {
+          valor: nombre,
+          texto: nombre,
+        };
+      })
+      .filter((medio) => medio.valor),
+    "Todos los medios",
+  );
+
+  establecerOpciones(
+    "zonaGananciasReporte",
+    zonas.map((zona) => ({
+      valor: obtenerNombreZona(zona),
+      texto: obtenerNombreZona(zona),
+    })),
+    "Todas las zonas",
+  );
 }
 
 // =====================================================
@@ -467,19 +483,28 @@ async function cargarReporteVentas() {
             if (!datosVentas.length) {
                 mostrarSinDatos("tablaVentasReporte", 5);
             } else {
-                tabla.innerHTML = datosVentas.map(venta => `
+                tabla.innerHTML = datosVentas
+                  .map(
+                    (venta) => `
                     <tr>
                         <td>${formatoFecha(venta.date_sale)}</td>
                         <td>${escaparHTML(venta.id_sale)}</td>
                         <td>${escaparHTML(
-                            venta.payment_method_snapshot ?? venta.medio_pago ?? "-"
+                          venta.payment_method_snapshot ??
+                            venta.medio_pago ??
+                            "-",
                         )}</td>
-                        <td>${escaparHTML(
-                            venta.productos ?? venta.products ?? venta.cantidad_productos ?? "-"
+                        <td>${formatoCantidad(
+                          venta.productos ??
+                            venta.products ??
+                            venta.cantidad_productos ??
+                            0,
                         )}</td>
                         <td>${formatoMoneda(venta.total_sale)}</td>
                     </tr>
-                `).join("");
+                `,
+                  )
+                  .join("");
             }
         }
 
@@ -847,7 +872,7 @@ function exportarVentasExcel() {
             formatoFecha(v.date_sale),
             v.id_sale,
             v.payment_method_snapshot ?? "",
-            v.productos ?? v.products ?? v.cantidad_productos ?? "",
+            Number(v.productos ?? v.products ?? v.cantidad_productos ?? 0),
             Number(v.total_sale || 0)
         ])
     );
@@ -979,7 +1004,7 @@ function exportarVentasPDF() {
             formatoFecha(v.date_sale),
             v.id_sale,
             v.payment_method_snapshot ?? "-",
-            v.productos ?? v.products ?? v.cantidad_productos ?? "-",
+            formatoCantidad(v.productos ?? v.products ?? v.cantidad_productos ?? 0),
             formatoMoneda(v.total_sale)
         ])
     );

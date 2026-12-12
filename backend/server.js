@@ -1,6 +1,9 @@
+
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import pool from "./config/database.js";
 
@@ -19,6 +22,16 @@ dotenv.config();
 const app = express();
 
 // ========================================
+// RUTAS DE CARPETAS
+// ========================================
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// El frontend está un nivel por encima de backend
+const frontendPath = path.resolve(__dirname, "..");
+
+// ========================================
 // CONFIGURACIONES
 // ========================================
 
@@ -30,13 +43,11 @@ app.use(express.json());
 // ========================================
 
 app.get("/", (req, res) => {
-    res.json({
-        mensaje: "API de webAdmEmp funcionando correctamente"
-    });
+    res.sendFile(path.join(frontendPath, "index.html"));
 });
 
 // ========================================
-// RUTAS
+// RUTAS API
 // ========================================
 
 app.use("/api/auth", authRoutes);
@@ -74,13 +85,39 @@ app.get("/api/db-test", async (req, res) => {
 });
 
 // ========================================
+// PROTEGER LA CARPETA DEL BACKEND
+// ========================================
+
+app.use("/backend", (req, res) => {
+    res.sendStatus(404);
+});
+
+// ========================================
+// SERVIR ARCHIVOS DEL FRONTEND
+// ========================================
+
+app.use(express.static(frontendPath, {
+    index: false,
+    dotfiles: "deny"
+}));
+
+// ========================================
+// RUTA PARA DIRECCIONES NO ENCONTRADAS
+// ========================================
+
+app.use((req, res) => {
+    res.status(404).send("Página no encontrada");
+});
+
+// ========================================
 // INICIAR SERVIDOR
 // ========================================
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-    console.log(
-        `Servidor ejecutándose en http://localhost:${PORT}`
-    );
+app.listen(PORT, "127.0.0.1", () => {
+    console.log("--------------------------------");
+    console.log("EL CASTILLO ESTÁ FUNCIONANDO");
+    console.log(`http://localhost:${PORT}`);
+    console.log("--------------------------------");
 });
